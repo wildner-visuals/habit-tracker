@@ -1,0 +1,491 @@
+/* Habit-Tracker: Routinen mit Ziel und Schritt, dazu ein Tamagotchi, das davon lebt.
+   Alle Daten bleiben lokal auf dem Gerät (localStorage). */
+(() => {
+  'use strict';
+
+  const KEY = 'habit.v1';
+  const NEWS_ID = 'habit-v1';
+  const NEWS_KEY = 'habit.news';
+  const NEWS = [
+    'Routinen mit Ziel und Schritt: 100 Liegestütze in 5er-Schritten, wann du Zeit hast.',
+    'Tamagotchi: Dein Begleiter zieht seine Energie aus Heute und den letzten Tagen und wächst mit jeder erledigten Einheit.',
+    'Alles bleibt auf deinem Gerät. Über Sichern ziehst du eine Kopie als Datei.',
+  ];
+  const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
+  const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
+  const STUFEN = [
+    { name: 'Ei', min: 0 },
+    { name: 'Baby', min: 40 },
+    { name: 'Kind', min: 150 },
+    { name: 'Teenie', min: 380 },
+    { name: 'Champion', min: 800 },
+  ];
+  const RING_U = 2 * Math.PI * 52;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pad = (n) => String(n).padStart(2, '0');
+  const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const addTage = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const uid = () => Math.random().toString(36).slice(2, 10);
+
+  /* ---------- Daten ---------- */
+  function laden() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && Array.isArray(d.routines)) return d;
+    } catch (e) { /* kaputte Daten: neu anfangen */ }
+    // Erster Start: zwei Beispiele, einfach löschbar
+    const kreatin = { id: uid(), name: 'Kreatin nehmen', emoji: '💊', ziel: 1, schritt: 1, farbe: FARBEN[0] };
+    const liege = { id: uid(), name: 'Liegestütze', emoji: '💪', ziel: 100, schritt: 5, farbe: FARBEN[1] };
+    return { routines: [kreatin, liege], log: {}, petName: 'Pixel' };
+  }
+  let db = laden();
+  const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+  const zahl = (k, id) => (db.log[k] && db.log[k][id]) || 0;
+  function setzen(k, id, v) {
+    db.log[k] = db.log[k] || {};
+    if (v > 0) db.log[k][id] = v; else delete db.log[k][id];
+    speichern();
+  }
+  // Anteil eines Tages (0 bis 1), gemittelt über alle Routinen
+  function anteil(k) {
+    const rs = db.routines;
+    if (!rs.length) return 0;
+    return rs.reduce((s, r) => s + Math.min(zahl(k, r.id), r.ziel) / r.ziel, 0) / rs.length;
+  }
+  const fertigHeute = (r) => zahl(dkey(), r.id) >= r.ziel;
+
+  /* ---------- Tamagotchi-Logik ---------- */
+  // Energie: heute am meisten, dazu die Tage davor. Volle Woche = 100.
+  function energie() {
+    if (!db.routines.length) return 0;
+    const n = new Date();
+    const a = (i) => anteil(dkey(addTage(n, -i)));
+    const rest = (a(3) + a(4) + a(5) + a(6)) / 4;
+    return Math.round(100 * (0.5 * a(0) + 0.25 * a(1) + 0.15 * a(2) + 0.1 * rest));
+  }
+  function stimmung(e) {
+    if (e >= 70) return 'strahlt';
+    if (e >= 40) return 'zufrieden';
+    if (e >= 15) return 'muede';
+    return 'traurig';
+  }
+  const STIMMUNG_TEXT = {
+    strahlt: 'Du hältst dich dran. Ich glühe vor Energie!',
+    zufrieden: 'Läuft rund. Ein bisschen mehr, dann strahle ich.',
+    muede: 'Ich werd müde … Gib mir ein paar Routinen.',
+    traurig: 'Ich bin vernachlässigt. Bitte, nur eine kleine Runde?',
+  };
+  // Punkte: jede Einheit zählt 1, ein voll erledigter Tag 10 extra
+  function punkte() {
+    let p = 0;
+    for (const k in db.log) {
+      for (const r of db.routines) {
+        const c = Math.min(zahl(k, r.id), r.ziel);
+        if (c > 0) p += c;
+        if (c >= r.ziel && c > 0) p += 10;
+      }
+    }
+    return p;
+  }
+  function stufe() {
+    const p = punkte();
+    let i = 0;
+    STUFEN.forEach((s, j) => { if (p >= s.min) i = j; });
+    const next = STUFEN[i + 1];
+    return { index: i, punkte: p, next };
+  }
+  function serie() {
+    let s = 0;
+    let d = new Date();
+    if (anteil(dkey(d)) < 1) d = addTage(d, -1);
+    for (let i = 0; i < 3650 && db.routines.length && anteil(dkey(d)) >= 1; i++) {
+      s++;
+      d = addTage(d, -1);
+    }
+    return s;
+  }
+
+  /* ---------- Begleiter als SVG ---------- */
+  function begleiterSVG(stage, mood) {
+    const lacht = mood === 'strahlt';
+    const sad = mood === 'traurig';
+    const muede = mood === 'muede';
+    const ei = stage === 0;
+
+    const koerper = ei
+      ? '<path d="M100 26C142 26 164 92 164 134C164 174 136 190 100 190C64 190 36 174 36 134C36 92 58 26 100 26Z" fill="url(#pg)"/>'
+      : `<ellipse cx="100" cy="128" rx="${62 + stage * 2}" ry="${56 + stage * 2}" fill="url(#pg)"/>`;
+
+    // Ei-Muster und Flecken
+    const deko = ei
+      ? '<path d="M70 70 q6 -8 14 -4" stroke="#fff" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="128" cy="150" r="5" fill="#fff" opacity=".18"/><circle cx="74" cy="152" r="3.5" fill="#fff" opacity=".18"/>'
+      : '<circle cx="66" cy="112" r="0" fill="#fff"/>';
+
+    // Ohren ab Stufe 2, Antenne ab 3, Krone ab 4
+    const ohren = stage >= 2
+      ? '<path d="M50 96 L36 58 L76 80Z" fill="url(#pg)"/><path d="M150 96 L164 58 L124 80Z" fill="url(#pg)"/>'
+      : '';
+    const antenne = stage >= 3
+      ? '<path d="M100 74 Q104 50 118 42" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="118" cy="40" r="7" fill="var(--a)"><animate attributeName="r" values="6;8;6" dur="2s" repeatCount="indefinite"/></circle>'
+      : '';
+    const krone = stage >= 4
+      ? '<path d="M70 58 L80 30 L100 50 L120 30 L130 58Z" fill="#ffc857" stroke="#fff3" stroke-width="2"/><circle cx="80" cy="30" r="4" fill="#fff"/><circle cx="120" cy="30" r="4" fill="#fff"/>'
+      : '';
+
+    // Augen
+    let augen;
+    if (lacht) {
+      augen = '<path d="M66 110 q12 -16 24 0 M110 110 q12 -16 24 0" stroke="#0b0d1e" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    } else if (muede) {
+      augen = '<path d="M68 112 h22 M110 112 h22" stroke="#0b0d1e" stroke-width="5" stroke-linecap="round"/>';
+    } else if (sad) {
+      augen = '<g class="augen"><ellipse cx="78" cy="110" rx="8" ry="10" fill="#0b0d1e"/><ellipse cx="122" cy="110" rx="8" ry="10" fill="#0b0d1e"/><path d="M66 100 h24" stroke="#0b0d1e" stroke-width="3" opacity=".7"/><path d="M122 98 q-2 8 0 12 q2 -4 0 -12z" fill="#7aa2ff"/></g>';
+    } else {
+      augen = '<g class="augen"><circle cx="78" cy="108" r="9" fill="#0b0d1e"/><circle cx="122" cy="108" r="9" fill="#0b0d1e"/><circle cx="81" cy="104" r="3" fill="#fff"/><circle cx="125" cy="104" r="3" fill="#fff"/></g>';
+    }
+
+    // Mund
+    let mund;
+    if (lacht) mund = '<path d="M84 132 q16 22 32 0 z" fill="#0b0d1e"/><path d="M92 142 q8 6 16 0" stroke="#ff6fb5" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    else if (muede) mund = '<path d="M92 136 h16" stroke="#0b0d1e" stroke-width="4" stroke-linecap="round"/>';
+    else if (sad) mund = '<path d="M88 142 q12 -12 24 0" stroke="#0b0d1e" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    else mund = '<path d="M90 134 q10 8 20 0" stroke="#0b0d1e" stroke-width="4" fill="none" stroke-linecap="round"/>';
+
+    const wangen = lacht
+      ? '<ellipse cx="60" cy="130" rx="9" ry="5" fill="#ff6fb5" opacity=".55"/><ellipse cx="140" cy="130" rx="9" ry="5" fill="#ff6fb5" opacity=".55"/>'
+      : '';
+
+    const zzz = muede || sad
+      ? '<text class="zzz" x="140" y="70" font-family="ui-rounded,system-ui" font-size="20" font-weight="800" fill="#fff">z</text>'
+      : '';
+    const funken = lacht
+      ? '<path class="funk" d="M32 60 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z" fill="#ffc857"/><circle class="funk" cx="172" cy="150" r="4" fill="#5ef2c2"/>'
+      : '';
+
+    return `<svg viewBox="0 0 200 210" role="img" aria-label="Dein Begleiter">
+  <defs>
+    <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--a)"/>
+      <stop offset="1" style="stop-color:var(--b)"/>
+    </linearGradient>
+  </defs>
+  ${funken}
+  <g class="koerper">
+    ${ohren}${antenne}
+    ${koerper}
+    ${deko}
+    ${krone}
+    ${wangen}
+    ${augen}
+    ${mund}
+    ${zzz}
+  </g>
+</svg>`;
+  }
+
+  /* ---------- Heute ---------- */
+  function renderHeute() {
+    const n = new Date();
+    $('datum').textContent = n.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+
+    // Woche
+    $('woche').innerHTML = [6, 5, 4, 3, 2, 1, 0].map((i) => {
+      const d = addTage(n, -i);
+      const f = anteil(dkey(d));
+      const p = Math.round(f * 100);
+      const tag = d.toLocaleDateString('de-DE', { weekday: 'short' }).slice(0, 2);
+      return `<div class="tag ${i === 0 ? 'heute' : ''}"><span>${i === 0 ? 'Heute' : esc(tag)}</span><div class="kreis" style="--p:${p}"><b>${p >= 100 ? '✓' : ''}</b></div></div>`;
+    }).join('');
+
+    // Ring
+    const f = anteil(dkey());
+    const fg = $('ring-fg');
+    fg.style.strokeDashoffset = String(RING_U * (1 - f));
+    $('ring-pct').textContent = Math.round(f * 100) + ' %';
+    const fertig = db.routines.filter(fertigHeute).length;
+    $('ring-sub').textContent = db.routines.length
+      ? `${fertig} von ${db.routines.length} Routinen erledigt`
+      : 'Noch nichts angelegt';
+
+    // Serie
+    const s = serie();
+    const serieEl = $('serie');
+    serieEl.hidden = s === 0;
+    serieEl.textContent = `🔥 ${s} ${s === 1 ? 'Tag' : 'Tage'}`;
+
+    // Liste
+    $('leer').hidden = db.routines.length > 0;
+    $('liste').innerHTML = db.routines.map((r) => {
+      const c = zahl(dkey(), r.id);
+      const p = Math.min(100, Math.round((c / r.ziel) * 100));
+      const done = c >= r.ziel;
+      const kopf = `
+        <div class="karte-kopf">
+          <div class="emo">${esc(r.emoji)}</div>
+          <div class="info">
+            <h3>${esc(r.name)}</h3>
+            <p><b>${c}</b> / ${r.ziel}${r.ziel > 1 ? ` · Schritt ${r.schritt}` : ''}</p>
+          </div>
+          ${r.ziel > 1 ? `<button class="fertig-btn" data-act="voll" aria-label="Direkt auf Ziel setzen">✓</button>` : ''}
+        </div>`;
+      const aktion = r.ziel === 1
+        ? `<button class="abhaken ${done ? 'an' : ''}" data-act="toggle">${done ? 'Erledigt ✓' : 'Abhaken'}</button>`
+        : `<div class="bar"><i style="width:${p}%"></i></div>
+           <div class="schritte">
+             <button data-act="minus" ${c <= 0 ? 'disabled' : ''}>−${r.schritt}</button>
+             <button class="plus" data-act="plus" ${done ? 'disabled' : ''}>+${r.schritt}</button>
+           </div>`;
+      return `<article class="karte ${done ? 'fertig' : ''}" style="--c:${esc(r.farbe)}" data-id="${r.id}">${kopf}${aktion}</article>`;
+    }).join('');
+
+    renderPet();
+  }
+
+  function veraendern(id, dir, voll = false) {
+    const r = db.routines.find((x) => x.id === id);
+    if (!r) return;
+    const k = dkey();
+    const c = zahl(k, r.id);
+    let nv;
+    if (voll) nv = r.ziel;
+    else nv = Math.max(0, Math.min(r.ziel, c + dir * r.schritt));
+    if (nv === c) return;
+    setzen(k, r.id, nv);
+    if (nv >= r.ziel && c < r.ziel) toast(`${r.emoji} ${r.name}: geschafft!`);
+    if (navigator.vibrate) navigator.vibrate(12);
+    render();
+    // Animation nur für die gerade geänderte Karte
+    const karte = document.querySelector(`.karte[data-id="${r.id}"]`);
+    if (karte) { karte.classList.add('pop'); setTimeout(() => karte.classList.remove('pop'), 400); }
+  }
+
+  $('liste').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (!btn) return;
+    const id = btn.closest('.karte').dataset.id;
+    const act = btn.dataset.act;
+    if (act === 'plus') veraendern(id, +1);
+    else if (act === 'minus') veraendern(id, -1);
+    else if (act === 'voll') veraendern(id, 0, true);
+    else if (act === 'toggle') {
+      const r = db.routines.find((x) => x.id === id);
+      if (r) veraendern(id, fertigHeute(r) ? -1 : +1);
+    }
+  });
+
+  /* ---------- Tamagotchi ---------- */
+  function renderPet() {
+    const e = energie();
+    const st = stufe();
+    const m = stimmung(e);
+    const wrap = $('pet');
+    wrap.dataset.mood = m;
+    wrap.innerHTML = begleiterSVG(st.index, m);
+    $('pet-name').textContent = db.petName + ' ✎';
+    $('pet-stufe').textContent = `${STUFEN[st.index].name} · Stufe ${st.index + 1} von ${STUFEN.length}`;
+
+    const offen = db.routines
+      .map((r) => ({ r, rest: r.ziel - zahl(dkey(), r.id) }))
+      .filter((x) => x.rest > 0);
+    const hinweis = !db.routines.length
+      ? 'Leg eine Routine an, dann kann ich wachsen.'
+      : offen.length
+        ? `Heute noch offen: ${offen.map((x) => `${x.r.name}${x.r.ziel > 1 ? ` (${x.rest} übrig)` : ''}`).join(', ')}.`
+        : 'Alles erledigt. Ich glühe!';
+    $('sprech').textContent = `${STIMMUNG_TEXT[m]} ${hinweis}`;
+
+    $('energie-wert').textContent = e + ' %';
+    $('energie-bar').style.width = e + '%';
+
+    const vonStufe = STUFEN[st.index].min;
+    const bisNext = st.next ? st.next.min : st.punkte;
+    const span = st.next ? st.next.min - vonStufe : 1;
+    const prozent = st.next ? Math.min(100, ((st.punkte - vonStufe) / span) * 100) : 100;
+    $('naechste').textContent = st.next ? st.next.name : 'Maximum erreicht';
+    $('wachstum-wert').textContent = st.next ? `${st.punkte} / ${bisNext}` : `${st.punkte} Punkte`;
+    $('wachstum-bar').style.width = prozent + '%';
+  }
+
+  $('pet-name').addEventListener('click', () => {
+    const neu = prompt('Wie soll dein Begleiter heißen?', db.petName);
+    if (neu && neu.trim()) {
+      db.petName = neu.trim().slice(0, 20);
+      speichern();
+      render();
+    }
+  });
+
+  /* ---------- Routinen verwalten ---------- */
+  function renderVerwalten() {
+    $('verwalten').innerHTML = db.routines.length
+      ? db.routines.map((r) => `
+        <button class="verwalten-zeile" data-edit="${r.id}" style="--c:${esc(r.farbe)}">
+          <span class="emo">${esc(r.emoji)}</span>
+          <span class="info"><h3>${esc(r.name)}</h3><p>Ziel ${r.ziel} pro Tag${r.ziel > 1 ? ` · Schritt ${r.schritt}` : ' · Häkchen'}</p></span>
+          <span aria-hidden="true" style="color:var(--muted)">›</span>
+        </button>`).join('')
+      : '<p class="hint">Noch keine Routinen.</p>';
+  }
+  $('verwalten').addEventListener('click', (e) => {
+    const z = e.target.closest('[data-edit]');
+    if (z) oeffneForm(db.routines.find((x) => x.id === z.dataset.edit));
+  });
+
+  let formEmoji = EMOJIS[0];
+  let formFarbe = FARBEN[0];
+  let formId = null;
+
+  function bauFormAuswahl() {
+    $('f-emojis').innerHTML = EMOJIS.map((e) =>
+      `<button type="button" data-emo="${e}" aria-pressed="${e === formEmoji}">${e}</button>`).join('');
+    $('f-farben').innerHTML = FARBEN.map((c) =>
+      `<button type="button" data-farbe="${c}" style="--c:${c}" aria-pressed="${c === formFarbe}" aria-label="Farbe ${c}"></button>`).join('');
+  }
+  $('f-emojis').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-emo]');
+    if (b) { formEmoji = b.dataset.emo; bauFormAuswahl(); }
+  });
+  $('f-farben').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-farbe]');
+    if (b) { formFarbe = b.dataset.farbe; bauFormAuswahl(); }
+  });
+
+  function oeffneForm(r) {
+    formId = r ? r.id : null;
+    formEmoji = r ? r.emoji : EMOJIS[db.routines.length % EMOJIS.length];
+    formFarbe = r ? r.farbe : FARBEN[db.routines.length % FARBEN.length];
+    $('form-titel').textContent = r ? 'Routine bearbeiten' : 'Neue Routine';
+    $('f-name').value = r ? r.name : '';
+    $('f-ziel').value = r ? r.ziel : 1;
+    $('f-schritt').value = r ? r.schritt : 1;
+    $('f-loeschen').hidden = !r;
+    bauFormAuswahl();
+    $('sheet').hidden = false;
+    setTimeout(() => $('f-name').focus(), 50);
+  }
+  const schliesseForm = () => { $('sheet').hidden = true; };
+
+  $('btn-neu').addEventListener('click', () => oeffneForm(null));
+  $('f-abbruch').addEventListener('click', schliesseForm);
+  $('sheet').addEventListener('click', (e) => { if (e.target === $('sheet')) schliesseForm(); });
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = $('f-name').value.trim();
+    if (!name) return;
+    const ziel = Math.max(1, Math.min(10000, parseInt($('f-ziel').value, 10) || 1));
+    let schritt = Math.max(1, Math.min(1000, parseInt($('f-schritt').value, 10) || 1));
+    if (ziel === 1) schritt = 1;
+    schritt = Math.min(schritt, ziel);
+    const daten = { name, emoji: formEmoji, ziel, schritt, farbe: formFarbe };
+    if (formId) {
+      Object.assign(db.routines.find((x) => x.id === formId), daten);
+    } else {
+      db.routines.push({ id: uid(), ...daten });
+    }
+    speichern();
+    schliesseForm();
+    toast(formId ? 'Gespeichert' : 'Routine angelegt');
+    render();
+  });
+
+  $('f-loeschen').addEventListener('click', () => {
+    if (!formId) return;
+    const r = db.routines.find((x) => x.id === formId);
+    if (!confirm(`„${r.name}“ wirklich löschen? Der Verlauf dazu geht verloren.`)) return;
+    db.routines = db.routines.filter((x) => x.id !== formId);
+    for (const k in db.log) delete db.log[k][formId];
+    speichern();
+    schliesseForm();
+    toast('Routine gelöscht');
+    render();
+  });
+
+  /* ---------- Sichern / Laden ---------- */
+  $('btn-export').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `habit-tracker-${dkey()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  });
+  $('btn-import').addEventListener('click', () => $('datei-import').click());
+  $('datei-import').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.routines)) throw new Error('falsch');
+        if (!confirm('Die Daten auf diesem Gerät werden durch die Datei ersetzt. Weiter?')) return;
+        db = { routines: d.routines, log: d.log || {}, petName: d.petName || 'Pixel' };
+        speichern();
+        toast('Geladen');
+        render();
+      } catch (err) {
+        toast('Die Datei passt nicht');
+      }
+    };
+    reader.readAsText(f);
+  });
+
+  /* ---------- Navigation ---------- */
+  const TITEL = { heute: 'Heute', pet: 'Tamagotchi', routinen: 'Routinen' };
+  function zeige(view) {
+    document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + view));
+    document.querySelectorAll('.nav').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+    $('titel').textContent = TITEL[view];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  document.querySelectorAll('.nav').forEach((b) => b.addEventListener('click', () => zeige(b.dataset.view)));
+  document.querySelectorAll('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+    zeige(b.dataset.goto);
+    oeffneForm(null);
+  }));
+
+  /* ---------- Hilfen ---------- */
+  let toastTimer;
+  function toast(text) {
+    const t = $('toast');
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, 1800);
+  }
+
+  function render() {
+    renderHeute();
+    renderVerwalten();
+  }
+
+  /* ---------- Neuigkeiten ---------- */
+  function zeigeNeuigkeiten() {
+    if (localStorage.getItem(NEWS_KEY) === NEWS_ID) return;
+    $('news-liste').innerHTML = NEWS.map((t) => `<li>${esc(t)}</li>`).join('');
+    $('news').hidden = false;
+  }
+  $('btn-news').addEventListener('click', () => {
+    localStorage.setItem(NEWS_KEY, NEWS_ID);
+    $('news').hidden = true;
+  });
+
+  /* ---------- Start ---------- */
+  speichern();
+  render();
+  zeigeNeuigkeiten();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  // Tageswechsel (z. B. App über Nacht offen): neu zeichnen
+  let letzterTag = dkey();
+  setInterval(() => {
+    if (dkey() !== letzterTag) { letzterTag = dkey(); render(); }
+  }, 60000);
+})();

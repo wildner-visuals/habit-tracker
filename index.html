@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Habit">
+<meta name="theme-color" content="#0b0d1e">
+<title>Habit-Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<style>html,body{touch-action:pan-x pan-y}</style>
+<script src="zoomsperre.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="top">
+  <div>
+    <p id="datum" class="eyebrow"></p>
+    <h1 id="titel">Heute</h1>
+  </div>
+  <div id="serie" class="serie" hidden></div>
+</header>
+
+<main>
+  <!-- HEUTE -->
+  <section id="view-heute" class="view active">
+    <div id="woche" class="woche" aria-label="Die letzten 7 Tage"></div>
+
+    <div class="ring-card">
+      <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
+        <circle class="spur" cx="60" cy="60" r="52"/>
+        <circle id="ring-fg" class="fg" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="ring-text">
+        <b id="ring-pct">0%</b>
+        <span id="ring-sub">Noch nichts angelegt</span>
+      </div>
+    </div>
+
+    <div id="liste" class="liste"></div>
+
+    <div id="leer" class="leer" hidden>
+      <p class="leer-emo">🌱</p>
+      <p>Noch keine Routinen. Leg die erste an, dein Begleiter wartet.</p>
+      <button class="cta" data-goto="routinen">Erste Routine anlegen</button>
+    </div>
+  </section>
+
+  <!-- TAMAGOTCHI -->
+  <section id="view-pet" class="view">
+    <div class="pet-buehne">
+      <div id="pet" class="pet-wrap" data-mood="zufrieden"></div>
+      <button id="pet-name" class="pet-name"></button>
+      <p id="pet-stufe" class="stufe"></p>
+    </div>
+
+    <div id="sprech" class="sprech"></div>
+
+    <div class="messer">
+      <div class="messer-kopf"><span>Energie</span><b id="energie-wert">0</b></div>
+      <div class="bar"><i id="energie-bar"></i></div>
+    </div>
+    <div class="messer">
+      <div class="messer-kopf"><span>Wachstum bis <em id="naechste"></em></span><b id="wachstum-wert"></b></div>
+      <div class="bar bar-xp"><i id="wachstum-bar"></i></div>
+    </div>
+
+    <p class="hint">Erfüllst du deine Routinen, blüht er auf. Lässt du sie liegen, wird er müde und traurig. Die Energie zählt Heute am meisten, dazu die letzten Tage.</p>
+  </section>
+
+  <!-- ROUTINEN -->
+  <section id="view-routinen" class="view">
+    <button id="btn-neu" class="cta">+ Neue Routine</button>
+    <div id="verwalten" class="liste"></div>
+
+    <h2 class="sec">Sicherung</h2>
+    <div class="row">
+      <button id="btn-export" class="ghost">⬇︎ Sichern</button>
+      <button id="btn-import" class="ghost">⬆︎ Laden</button>
+      <input id="datei-import" type="file" accept="application/json" hidden>
+    </div>
+    <p class="hint">Alles bleibt auf diesem Gerät. Sichern legt eine Kopie als Datei an.</p>
+  </section>
+</main>
+
+<nav class="dock" aria-label="Hauptnavigation">
+  <button data-view="heute" class="nav active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+    <span>Heute</span>
+  </button>
+  <button data-view="pet" class="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5 0-8-3.2-8-7.5C4 8.6 7.5 4 12 4s8 4.6 8 9.5c0 4.3-3.5 7.5-8 7.5z"/><circle cx="9.3" cy="12" r=".9" fill="currentColor"/><circle cx="14.7" cy="12" r=".9" fill="currentColor"/><path d="M9.5 15.4c1.5 1 3.5 1 5 0"/></svg>
+    <span>Tamagotchi</span>
+  </button>
+  <button data-view="routinen" class="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h11M5 12h11M5 18h7"/><path d="M18 15l2 2 3-4"/></svg>
+    <span>Routinen</span>
+  </button>
+</nav>
+
+<!-- Routine anlegen / bearbeiten -->
+<div id="sheet" class="sheet" hidden>
+  <form id="form" class="sheet-card" autocomplete="off">
+    <div class="grab"></div>
+    <h2 id="form-titel">Neue Routine</h2>
+
+    <label class="feld">Name
+      <input id="f-name" required maxlength="40" placeholder="z. B. Liegestütze">
+    </label>
+
+    <p class="feld-titel">Symbol</p>
+    <div id="f-emojis" class="emojis"></div>
+
+    <div class="zwei">
+      <label class="feld">Ziel pro Tag
+        <input id="f-ziel" type="number" min="1" max="10000" value="1" inputmode="numeric">
+      </label>
+      <label class="feld">Schritt
+        <input id="f-schritt" type="number" min="1" max="1000" value="1" inputmode="numeric">
+      </label>
+    </div>
+
+    <p class="feld-titel">Farbe</p>
+    <div id="f-farben" class="farben"></div>
+
+    <p class="hint">Ziel 1 ist eine Häkchen-Routine, zum Beispiel Kreatin. Ziel 100 mit Schritt 5 heißt: du bestätigst 5er-Schritte, wann du Zeit hast.</p>
+
+    <div class="row">
+      <button type="button" id="f-abbruch" class="ghost">Abbrechen</button>
+      <button type="submit" class="cta">Speichern</button>
+    </div>
+    <button type="button" id="f-loeschen" class="danger" hidden>Routine löschen</button>
+  </form>
+</div>
+
+<!-- Neuigkeiten nach einem Update -->
+<div id="news" class="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="news-titel">
+    <div class="grab"></div>
+    <h2 id="news-titel">✨ Neu im Habit-Tracker</h2>
+    <ul id="news-liste" class="news"></ul>
+    <button id="btn-news" class="cta">Verstanden</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+<script src="hilfe.js" data-app="Habit-Tracker" data-accent="#5ef2c2" data-bottom="90" defer></script>
+<script src="push.js" data-app="Habit-Tracker" defer></script>
+</body>
+</html>
