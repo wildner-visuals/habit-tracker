@@ -142,6 +142,8 @@ main{padding:0 16px}
 .feld{display:block;margin-bottom:14px;color:var(--muted);font-size:14px}
 .feld input{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);outline:none}
 .feld input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(94,242,194,.15)}
+.feld select{display:block;width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--raised);color:var(--text);font:inherit;outline:none}
+.gruppe{margin:18px 4px 2px;font-size:14px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-family:var(--display)}
 .feld-titel{margin:4px 0 8px;color:var(--muted);font-size:14px}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .emojis,.farben{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}

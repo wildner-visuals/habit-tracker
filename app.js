@@ -4,12 +4,13 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v1';
+  const NEWS_ID = 'habit-v2';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Routinen mit Ziel und Schritt: 100 Liegestütze in 5er-Schritten, wann du Zeit hast.',
-    'Tamagotchi: Dein Begleiter zieht seine Energie aus Heute und den letzten Tagen und wächst mit jeder erledigten Einheit.',
-    'Alles bleibt auf deinem Gerät. Über Sichern ziehst du eine Kopie als Datei.',
+    'Wasser: Zähl in 250-ml-Schritten (1 Glas), Tagesziel 2 Liter.',
+    'Essen: Mahlzeit und Snacks abhaken, Snacks zählen bis 2.',
+    'Supplements: Magnesium, Zink, Jod, Selen, Folsäure, Omega-3 und Eisen dazu. Sie zählen fürs Tamagotchi genauso wie deine Routinen.',
+    'Neu im Formular: Kategorie und eigene Einheit für jede Routine.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -21,24 +22,55 @@
     { name: 'Champion', min: 800 },
   ];
   const RING_U = 2 * Math.PI * 52;
+  const KATS = [['routine', 'Routinen'], ['wasser', 'Wasser'], ['essen', 'Essen'], ['supp', 'Supplements']];
+  const KAT_NAME = Object.fromEntries(KATS);
 
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n) => Number(n).toLocaleString('de-DE');
   const pad = (n) => String(n).padStart(2, '0');
   const dkey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const addTage = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const uid = () => Math.random().toString(36).slice(2, 10);
 
   /* ---------- Daten ---------- */
+  // Startliste: Routinen, Wasser, Essen, Supplements (alles frei änderbar)
+  function standardRoutinen() {
+    const r = (name, emoji, ziel, schritt, kat, einheit, farbe) =>
+      ({ id: uid(), name, emoji, ziel, schritt, kat, einheit, farbe });
+    return [
+      r('Liegestütze', '💪', 100, 5, 'routine', '', FARBEN[1]),
+      r('Wasser', '💧', 2000, 250, 'wasser', 'ml', FARBEN[3]),
+      r('Mahlzeit', '🍽️', 1, 1, 'essen', '', FARBEN[2]),
+      r('Snacks', '🍎', 2, 1, 'essen', '', FARBEN[4]),
+      r('Kreatin nehmen', '💊', 1, 1, 'supp', '', FARBEN[0]),
+      r('Magnesium', '⚡', 1, 1, 'supp', '', FARBEN[5]),
+      r('Zink', '🛡️', 1, 1, 'supp', '', FARBEN[0]),
+      r('Jod', '🧂', 1, 1, 'supp', '', FARBEN[3]),
+      r('Selen', '🌰', 1, 1, 'supp', '', FARBEN[4]),
+      r('Folsäure', '🥬', 1, 1, 'supp', '', FARBEN[0]),
+      r('Omega-3', '🐟', 1, 1, 'supp', '', FARBEN[3]),
+      r('Eisen', '🩸', 1, 1, 'supp', '', FARBEN[1]),
+    ];
+  }
+  // Bestehende Daten (Version 1) bekommen die neuen Punkte nachgetragen, ohne etwas zu verlieren
+  function migrieren(d) {
+    if (d.v === 2) return d;
+    d.routines = d.routines.map((r) => ({ kat: 'routine', einheit: '', ...r }));
+    for (const s of standardRoutinen()) {
+      if (!d.routines.some((r) => r.name === s.name)) d.routines.push(s);
+    }
+    d.routines.forEach((r) => { if (r.name === 'Kreatin nehmen') r.kat = 'supp'; });
+    d.v = 2;
+    return d;
+  }
   function laden() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.routines)) return d;
+      if (d && Array.isArray(d.routines)) return migrieren(d);
     } catch (e) { /* kaputte Daten: neu anfangen */ }
-    // Erster Start: zwei Beispiele, einfach löschbar
-    const kreatin = { id: uid(), name: 'Kreatin nehmen', emoji: '💊', ziel: 1, schritt: 1, farbe: FARBEN[0] };
-    const liege = { id: uid(), name: 'Liegestütze', emoji: '💪', ziel: 100, schritt: 5, farbe: FARBEN[1] };
-    return { routines: [kreatin, liege], log: {}, petName: 'Pixel' };
+    // Erster Start
+    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 2 };
   }
   let db = laden();
   const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
@@ -218,7 +250,9 @@
 
     // Liste
     $('leer').hidden = db.routines.length > 0;
-    $('liste').innerHTML = db.routines.map((r) => {
+    $('liste').innerHTML = KATS.map(([kat, titel]) => {
+      const rs = db.routines.filter((r) => (r.kat || 'routine') === kat);
+      return rs.length ? `<h3 class="gruppe">${titel}</h3>` + rs.map((r) => {
       const c = zahl(dkey(), r.id);
       const p = Math.min(100, Math.round((c / r.ziel) * 100));
       const done = c >= r.ziel;
@@ -227,7 +261,7 @@
           <div class="emo">${esc(r.emoji)}</div>
           <div class="info">
             <h3>${esc(r.name)}</h3>
-            <p><b>${c}</b> / ${r.ziel}${r.ziel > 1 ? ` · Schritt ${r.schritt}` : ''}</p>
+            <p><b>${fmt(c)}</b> / ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}${r.ziel > 1 ? ` · Schritt ${fmt(r.schritt)}` : ''}</p>
           </div>
           ${r.ziel > 1 ? `<button class="fertig-btn" data-act="voll" aria-label="Direkt auf Ziel setzen">✓</button>` : ''}
         </div>`;
@@ -239,6 +273,7 @@
              <button class="plus" data-act="plus" ${done ? 'disabled' : ''}>+${r.schritt}</button>
            </div>`;
       return `<article class="karte ${done ? 'fertig' : ''}" style="--c:${esc(r.farbe)}" data-id="${r.id}">${kopf}${aktion}</article>`;
+      }).join('') : '';
     }).join('');
 
     renderPet();
@@ -324,7 +359,7 @@
       ? db.routines.map((r) => `
         <button class="verwalten-zeile" data-edit="${r.id}" style="--c:${esc(r.farbe)}">
           <span class="emo">${esc(r.emoji)}</span>
-          <span class="info"><h3>${esc(r.name)}</h3><p>Ziel ${r.ziel} pro Tag${r.ziel > 1 ? ` · Schritt ${r.schritt}` : ' · Häkchen'}</p></span>
+          <span class="info"><h3>${esc(r.name)}</h3><p>${KAT_NAME[r.kat || 'routine']} · Ziel ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}${r.ziel > 1 ? ` · Schritt ${fmt(r.schritt)}` : ' · Häkchen'}</p></span>
           <span aria-hidden="true" style="color:var(--muted)">›</span>
         </button>`).join('')
       : '<p class="hint">Noch keine Routinen.</p>';
@@ -361,6 +396,8 @@
     $('f-name').value = r ? r.name : '';
     $('f-ziel').value = r ? r.ziel : 1;
     $('f-schritt').value = r ? r.schritt : 1;
+    $('f-kat').value = r ? (r.kat || 'routine') : 'routine';
+    $('f-einheit').value = r ? (r.einheit || '') : '';
     $('f-loeschen').hidden = !r;
     bauFormAuswahl();
     $('sheet').hidden = false;
@@ -380,7 +417,9 @@
     let schritt = Math.max(1, Math.min(1000, parseInt($('f-schritt').value, 10) || 1));
     if (ziel === 1) schritt = 1;
     schritt = Math.min(schritt, ziel);
-    const daten = { name, emoji: formEmoji, ziel, schritt, farbe: formFarbe };
+    const kat = KAT_NAME[$('f-kat').value] ? $('f-kat').value : 'routine';
+    const einheit = $('f-einheit').value.trim().slice(0, 12);
+    const daten = { name, emoji: formEmoji, ziel, schritt, farbe: formFarbe, kat, einheit };
     if (formId) {
       Object.assign(db.routines.find((x) => x.id === formId), daten);
     } else {
