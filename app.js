@@ -4,13 +4,12 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v2';
+  const NEWS_ID = 'habit-v3';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Wasser: Zähl in 250-ml-Schritten (1 Glas), Tagesziel 2 Liter.',
-    'Essen: Mahlzeit und Snacks abhaken, Snacks zählen bis 2.',
-    'Supplements: Magnesium, Zink, Jod, Selen, Folsäure, Omega-3 und Eisen dazu. Sie zählen fürs Tamagotchi genauso wie deine Routinen.',
-    'Neu im Formular: Kategorie und eigene Einheit für jede Routine.',
+    'Rauchen: neue Kategorie mit Zigaretten-Zähler. Höchstgrenze 10 pro Tag, jede Zigarette tippst du als Kästchen ab.',
+    'Höchstgrenze statt Ziel: bleibst du drunter, ist der Tag grün. Gehst du drüber, wird die Karte rot und der Tag zählt nicht voll.',
+    'Im Formular gibt es dafür den Schalter „Höchstgrenze“. Das Limit änderst du jederzeit unter Routinen.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -22,7 +21,7 @@
     { name: 'Champion', min: 800 },
   ];
   const RING_U = 2 * Math.PI * 52;
-  const KATS = [['routine', 'Routinen'], ['wasser', 'Wasser'], ['essen', 'Essen'], ['supp', 'Supplements']];
+  const KATS = [['routine', 'Routinen'], ['wasser', 'Wasser'], ['essen', 'Essen'], ['supp', 'Supplements'], ['rauchen', 'Rauchen']];
   const KAT_NAME = Object.fromEntries(KATS);
 
   const $ = (id) => document.getElementById(id);
@@ -51,17 +50,18 @@
       r('Folsäure', '🥬', 1, 1, 'supp', '', FARBEN[0]),
       r('Omega-3', '🐟', 1, 1, 'supp', '', FARBEN[3]),
       r('Eisen', '🩸', 1, 1, 'supp', '', FARBEN[1]),
+      { ...r('Zigaretten', '🚬', 10, 1, 'rauchen', 'Stück', FARBEN[4]), limit: true },
     ];
   }
   // Bestehende Daten (Version 1) bekommen die neuen Punkte nachgetragen, ohne etwas zu verlieren
   function migrieren(d) {
-    if (d.v === 2) return d;
+    if (d.v === 3) return d;
     d.routines = d.routines.map((r) => ({ kat: 'routine', einheit: '', ...r }));
     for (const s of standardRoutinen()) {
       if (!d.routines.some((r) => r.name === s.name)) d.routines.push(s);
     }
     d.routines.forEach((r) => { if (r.name === 'Kreatin nehmen') r.kat = 'supp'; });
-    d.v = 2;
+    d.v = 3;
     return d;
   }
   function laden() {
@@ -70,12 +70,22 @@
       if (d && Array.isArray(d.routines)) return migrieren(d);
     } catch (e) { /* kaputte Daten: neu anfangen */ }
     // Erster Start
-    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 2 };
+    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 3 };
   }
   let db = laden();
   const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
 
   const zahl = (k, id) => (db.log[k] && db.log[k][id]) || 0;
+  // Erfüllungsgrad einer Routine an einem Tag (0 bis 1). Höchstgrenze: drunter = voll, drüber = sinkt.
+  // Vergangene Tage ohne jeden Eintrag zählen bei einer Höchstgrenze nicht (sonst gäbe es Gratis-Prozente).
+  function grad(k, r) {
+    const c = zahl(k, r.id);
+    if (r.limit) {
+      if (k !== dkey() && !db.log[k]) return 0;
+      return c <= r.ziel ? 1 : Math.max(0, 1 - (c - r.ziel) / r.ziel);
+    }
+    return Math.min(c, r.ziel) / r.ziel;
+  }
   function setzen(k, id, v) {
     db.log[k] = db.log[k] || {};
     if (v > 0) db.log[k][id] = v; else delete db.log[k][id];
@@ -85,9 +95,9 @@
   function anteil(k) {
     const rs = db.routines;
     if (!rs.length) return 0;
-    return rs.reduce((s, r) => s + Math.min(zahl(k, r.id), r.ziel) / r.ziel, 0) / rs.length;
+    return rs.reduce((s, r) => s + grad(k, r), 0) / rs.length;
   }
-  const fertigHeute = (r) => zahl(dkey(), r.id) >= r.ziel;
+  const fertigHeute = (r) => (r.limit ? zahl(dkey(), r.id) <= r.ziel : zahl(dkey(), r.id) >= r.ziel);
 
   /* ---------- Tamagotchi-Logik ---------- */
   // Energie: heute am meisten, dazu die Tage davor. Volle Woche = 100.
@@ -115,6 +125,7 @@
     let p = 0;
     for (const k in db.log) {
       for (const r of db.routines) {
+        if (r.limit) continue;
         const c = Math.min(zahl(k, r.id), r.ziel);
         if (c > 0) p += c;
         if (c >= r.ziel && c > 0) p += 10;
@@ -254,6 +265,26 @@
       const rs = db.routines.filter((r) => (r.kat || 'routine') === kat);
       return rs.length ? `<h3 class="gruppe">${titel}</h3>` + rs.map((r) => {
       const c = zahl(dkey(), r.id);
+      if (r.limit) {
+        const ueber = c > r.ziel;
+        const kaestchen = Array.from({ length: Math.max(r.ziel, c) }, (_, i) =>
+          `<span class="zig ${i < c ? (i >= r.ziel ? 'ueber' : 'an') : ''}"></span>`).join('');
+        const rest = r.ziel - c;
+        return `<article class="karte limit ${ueber ? 'ueber' : ''}" style="--c:${esc(r.farbe)}" data-id="${r.id}">
+          <div class="karte-kopf">
+            <div class="emo">${esc(r.emoji)}</div>
+            <div class="info">
+              <h3>${esc(r.name)}</h3>
+              <p><b>${fmt(c)}</b> / ${fmt(r.ziel)} max.${r.einheit ? ' ' + esc(r.einheit) : ''} · ${ueber ? `${fmt(c - r.ziel)} über der Grenze` : rest === 0 ? 'Grenze erreicht, keine mehr' : `noch ${fmt(rest)} erlaubt`}</p>
+            </div>
+          </div>
+          <div class="zigs" aria-label="${fmt(c)} von ${fmt(r.ziel)} geraucht">${kaestchen}</div>
+          <div class="schritte">
+            <button data-act="zmin" ${c <= 0 ? 'disabled' : ''}>−1</button>
+            <button class="plus" data-act="zplus">+1 geraucht</button>
+          </div>
+        </article>`;
+      }
       const p = Math.min(100, Math.round((c / r.ziel) * 100));
       const done = c >= r.ziel;
       const kopf = `
@@ -305,6 +336,17 @@
     if (act === 'plus') veraendern(id, +1);
     else if (act === 'minus') veraendern(id, -1);
     else if (act === 'voll') veraendern(id, 0, true);
+    else if (act === 'zplus' || act === 'zmin') {
+      const r = db.routines.find((x) => x.id === id);
+      if (!r) return;
+      const c = zahl(dkey(), id);
+      const nv = Math.max(0, c + (act === 'zplus' ? 1 : -1));
+      setzen(dkey(), id, nv);
+      if (act === 'zplus' && nv === r.ziel) toast('🚬 Grenze erreicht. Ab jetzt keine mehr, du schaffst das.');
+      else if (act === 'zplus' && nv > r.ziel) toast('Über der Grenze. Morgen neu, bleib dran.');
+      if (navigator.vibrate) navigator.vibrate(12);
+      render();
+    }
     else if (act === 'toggle') {
       const r = db.routines.find((x) => x.id === id);
       if (r) veraendern(id, fertigHeute(r) ? -1 : +1);
@@ -359,7 +401,7 @@
       ? db.routines.map((r) => `
         <button class="verwalten-zeile" data-edit="${r.id}" style="--c:${esc(r.farbe)}">
           <span class="emo">${esc(r.emoji)}</span>
-          <span class="info"><h3>${esc(r.name)}</h3><p>${KAT_NAME[r.kat || 'routine']} · Ziel ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}${r.ziel > 1 ? ` · Schritt ${fmt(r.schritt)}` : ' · Häkchen'}</p></span>
+          <span class="info"><h3>${esc(r.name)}</h3><p>${KAT_NAME[r.kat || 'routine']} · ${r.limit ? 'Höchstens' : 'Ziel'} ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}${r.limit ? ' pro Tag' : r.ziel > 1 ? ` · Schritt ${fmt(r.schritt)}` : ' · Häkchen'}</p></span>
           <span aria-hidden="true" style="color:var(--muted)">›</span>
         </button>`).join('')
       : '<p class="hint">Noch keine Routinen.</p>';
@@ -398,6 +440,7 @@
     $('f-schritt').value = r ? r.schritt : 1;
     $('f-kat').value = r ? (r.kat || 'routine') : 'routine';
     $('f-einheit').value = r ? (r.einheit || '') : '';
+    $('f-limit').checked = !!(r && r.limit);
     $('f-loeschen').hidden = !r;
     bauFormAuswahl();
     $('sheet').hidden = false;
@@ -415,11 +458,12 @@
     if (!name) return;
     const ziel = Math.max(1, Math.min(10000, parseInt($('f-ziel').value, 10) || 1));
     let schritt = Math.max(1, Math.min(1000, parseInt($('f-schritt').value, 10) || 1));
-    if (ziel === 1) schritt = 1;
+    const limit = $('f-limit').checked;
+    if (ziel === 1 || limit) schritt = 1;
     schritt = Math.min(schritt, ziel);
     const kat = KAT_NAME[$('f-kat').value] ? $('f-kat').value : 'routine';
     const einheit = $('f-einheit').value.trim().slice(0, 12);
-    const daten = { name, emoji: formEmoji, ziel, schritt, farbe: formFarbe, kat, einheit };
+    const daten = { name, emoji: formEmoji, ziel, schritt, farbe: formFarbe, kat, einheit, limit };
     if (formId) {
       Object.assign(db.routines.find((x) => x.id === formId), daten);
     } else {
@@ -464,7 +508,7 @@
         const d = JSON.parse(reader.result);
         if (!d || !Array.isArray(d.routines)) throw new Error('falsch');
         if (!confirm('Die Daten auf diesem Gerät werden durch die Datei ersetzt. Weiter?')) return;
-        db = { routines: d.routines, log: d.log || {}, petName: d.petName || 'Pixel' };
+        db = migrieren({ routines: d.routines, log: d.log || {}, petName: d.petName || 'Pixel', v: d.v });
         speichern();
         toast('Geladen');
         render();

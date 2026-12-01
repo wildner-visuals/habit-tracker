@@ -164,3 +164,12 @@ main{padding:0 16px}
 .nav.active span{font-weight:700}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Höchstgrenze (Zigaretten) */
+.check{display:flex;gap:10px;align-items:center;margin:6px 0 12px;font-size:16px;color:var(--text,#fff)}
+.check input{width:22px;height:22px;accent-color:#5ef2c2}
+.zigs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.zig{width:26px;height:12px;border-radius:3px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);transition:background .2s}
+.zig.an{background:var(--c);border-color:var(--c)}
+.zig.ueber{background:#ff4d5e;border-color:#ff4d5e}
+.karte.limit.ueber{box-shadow:0 0 0 1.5px #ff4d5e inset}
