@@ -4,12 +4,11 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v3';
+  const NEWS_ID = 'habit-v4';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Rauchen: neue Kategorie mit Zigaretten-Zähler. Höchstgrenze 10 pro Tag, jede Zigarette tippst du als Kästchen ab.',
-    'Höchstgrenze statt Ziel: bleibst du drunter, ist der Tag grün. Gehst du drüber, wird die Karte rot und der Tag zählt nicht voll.',
-    'Im Formular gibt es dafür den Schalter „Höchstgrenze“. Das Limit änderst du jederzeit unter Routinen.',
+    'Neu: Höchstgrenze. Für Dinge, die du nicht übertreiben willst (zum Beispiel Süßes oder Kaffee), schaltest du im Formular „Höchstgrenze“ ein. Du tippst Kästchen ab, bleibst du drunter, zählt der Tag voll.',
+    'Dazu gibt es die neue Kategorie „Rauchen“, falls du sie brauchst. Sie bleibt leer, bis du etwas anlegst.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -50,18 +49,19 @@
       r('Folsäure', '🥬', 1, 1, 'supp', '', FARBEN[0]),
       r('Omega-3', '🐟', 1, 1, 'supp', '', FARBEN[3]),
       r('Eisen', '🩸', 1, 1, 'supp', '', FARBEN[1]),
-      { ...r('Zigaretten', '🚬', 10, 1, 'rauchen', 'Stück', FARBEN[4]), limit: true },
     ];
   }
   // Bestehende Daten (Version 1) bekommen die neuen Punkte nachgetragen, ohne etwas zu verlieren
   function migrieren(d) {
-    if (d.v === 3) return d;
+    if (d.v === 4) return d;
+    // Version 3 hatte kurz eine Zigaretten-Karte als Standard: leer und ungenutzt wieder entfernen
+    d.routines = d.routines.filter((r) => !(r.limit && r.name === 'Zigaretten' && !Object.values(d.log || {}).some((t) => t && t[r.id])));
     d.routines = d.routines.map((r) => ({ kat: 'routine', einheit: '', ...r }));
     for (const s of standardRoutinen()) {
       if (!d.routines.some((r) => r.name === s.name)) d.routines.push(s);
     }
     d.routines.forEach((r) => { if (r.name === 'Kreatin nehmen') r.kat = 'supp'; });
-    d.v = 3;
+    d.v = 4;
     return d;
   }
   function laden() {
@@ -70,7 +70,7 @@
       if (d && Array.isArray(d.routines)) return migrieren(d);
     } catch (e) { /* kaputte Daten: neu anfangen */ }
     // Erster Start
-    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 3 };
+    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 4 };
   }
   let db = laden();
   const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
