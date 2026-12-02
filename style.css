@@ -173,3 +173,7 @@ main{padding:0 16px}
 .zig.an{background:var(--c);border-color:var(--c)}
 .zig.ueber{background:#ff4d5e;border-color:#ff4d5e}
 .karte.limit.ueber{box-shadow:0 0 0 1.5px #ff4d5e inset}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+.chip{padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:14px;font-weight:600;color:inherit}
+.chip:active{transform:scale(.96)}

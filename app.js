@@ -4,11 +4,12 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v4';
+  const NEWS_ID = 'habit-v5';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Neu: Höchstgrenze. Für Dinge, die du nicht übertreiben willst (zum Beispiel Süßes oder Kaffee), schaltest du im Formular „Höchstgrenze“ ein. Du tippst Kästchen ab, bleibst du drunter, zählt der Tag voll.',
-    'Dazu gibt es die neue Kategorie „Rauchen“, falls du sie brauchst. Sie bleibt leer, bis du etwas anlegst.',
+    'Neu: Vorschläge. Im Reiter „Routinen“ liegen jetzt über 30 fertige Ideen (Gewohnheiten, Wasser, Essen, Supplements, Höchstgrenzen). Ein Tipp übernimmt sie in deine Liste.',
+    'Danach tippst du die Routine in deiner Liste an und stellst Ziel, Schritt, Symbol und Farbe auf dein eigenes Maß ein.',
+    'Neue Installationen starten leer, du baust dir deine Liste selbst. Bestehende Routinen und Verläufe bleiben unverändert.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -32,36 +33,54 @@
   const uid = () => Math.random().toString(36).slice(2, 10);
 
   /* ---------- Daten ---------- */
-  // Startliste: Routinen, Wasser, Essen, Supplements (alles frei änderbar)
-  function standardRoutinen() {
-    const r = (name, emoji, ziel, schritt, kat, einheit, farbe) =>
-      ({ id: uid(), name, emoji, ziel, schritt, kat, einheit, farbe });
+  // Vorschläge: erscheinen im Reiter „Routinen“ und werden mit einem Tipp übernommen (danach frei änderbar)
+  const VORSCHLAEGE = (() => {
+    const v = (name, emoji, ziel, schritt, kat, einheit = '', limit = false) => ({ name, emoji, ziel, schritt, kat, einheit, limit });
     return [
-      r('Liegestütze', '💪', 100, 5, 'routine', '', FARBEN[1]),
-      r('Wasser', '💧', 2000, 250, 'wasser', 'ml', FARBEN[3]),
-      r('Mahlzeit', '🍽️', 1, 1, 'essen', '', FARBEN[2]),
-      r('Snacks', '🍎', 2, 1, 'essen', '', FARBEN[4]),
-      r('Kreatin nehmen', '💊', 1, 1, 'supp', '', FARBEN[0]),
-      r('Magnesium', '⚡', 1, 1, 'supp', '', FARBEN[5]),
-      r('Zink', '🛡️', 1, 1, 'supp', '', FARBEN[0]),
-      r('Jod', '🧂', 1, 1, 'supp', '', FARBEN[3]),
-      r('Selen', '🌰', 1, 1, 'supp', '', FARBEN[4]),
-      r('Folsäure', '🥬', 1, 1, 'supp', '', FARBEN[0]),
-      r('Omega-3', '🐟', 1, 1, 'supp', '', FARBEN[3]),
-      r('Eisen', '🩸', 1, 1, 'supp', '', FARBEN[1]),
-    ];
-  }
-  // Bestehende Daten (Version 1) bekommen die neuen Punkte nachgetragen, ohne etwas zu verlieren
+      v('Liegestütze', '💪', 100, 5, 'routine'),
+      v('10.000 Schritte', '👟', 10000, 1000, 'routine', 'Schritte'),
+      v('Meditieren', '🧘', 10, 5, 'routine', 'Min'),
+      v('Lesen', '📚', 20, 10, 'routine', 'Min'),
+      v('Dehnen', '🤸', 10, 5, 'routine', 'Min'),
+      v('Tagebuch schreiben', '✍️', 1, 1, 'routine'),
+      v('Dankbarkeit aufschreiben', '🙏', 1, 1, 'routine'),
+      v('Sprache lernen', '🌍', 15, 5, 'routine', 'Min'),
+      v('Aufräumen', '🧹', 10, 5, 'routine', 'Min'),
+      v('Bett machen', '🛏️', 1, 1, 'routine'),
+      v('Zähne putzen', '🪥', 2, 1, 'routine'),
+      v('Kalt duschen', '🚿', 1, 1, 'routine'),
+      v('Raus an die frische Luft', '🌞', 1, 1, 'routine'),
+      v('Handy weg vor dem Schlafen', '📵', 1, 1, 'routine'),
+      v('Früh ins Bett', '😴', 1, 1, 'routine'),
+      v('Wasser', '💧', 2000, 250, 'wasser', 'ml'),
+      v('Tee', '🍵', 3, 1, 'wasser', 'Tassen'),
+      v('Mahlzeit', '🍽️', 1, 1, 'essen'),
+      v('Snacks', '🍎', 2, 1, 'essen'),
+      v('Obst und Gemüse', '🥗', 5, 1, 'essen', 'Portionen'),
+      v('Eiweiß', '🥚', 3, 1, 'essen', 'Mahlzeiten'),
+      v('Süßes', '🍬', 2, 1, 'essen', '', true),
+      v('Kaffee', '☕', 3, 1, 'essen', 'Tassen', true),
+      v('Softdrinks', '🥤', 1, 1, 'essen', '', true),
+      v('Kreatin nehmen', '💊', 1, 1, 'supp'),
+      v('Magnesium', '⚡', 1, 1, 'supp'),
+      v('Zink', '🛡️', 1, 1, 'supp'),
+      v('Jod', '🧂', 1, 1, 'supp'),
+      v('Selen', '🌰', 1, 1, 'supp'),
+      v('Folsäure', '🥬', 1, 1, 'supp'),
+      v('Omega-3', '🐟', 1, 1, 'supp'),
+      v('Eisen', '🩸', 1, 1, 'supp'),
+      v('Vitamin D', '☀️', 1, 1, 'supp'),
+      v('Vitamin C', '🍊', 1, 1, 'supp'),
+    ].map((x, i) => ({ ...x, farbe: FARBEN[i % FARBEN.length] }));
+  })();
+  // Bestehende Daten bleiben unverändert; ältere Versionen bekommen nur die Kategorien nachgetragen
   function migrieren(d) {
-    if (d.v === 4) return d;
+    if (d.v === 5) return d;
     // Version 3 hatte kurz eine Zigaretten-Karte als Standard: leer und ungenutzt wieder entfernen
     d.routines = d.routines.filter((r) => !(r.limit && r.name === 'Zigaretten' && !Object.values(d.log || {}).some((t) => t && t[r.id])));
     d.routines = d.routines.map((r) => ({ kat: 'routine', einheit: '', ...r }));
-    for (const s of standardRoutinen()) {
-      if (!d.routines.some((r) => r.name === s.name)) d.routines.push(s);
-    }
     d.routines.forEach((r) => { if (r.name === 'Kreatin nehmen') r.kat = 'supp'; });
-    d.v = 4;
+    d.v = 5;
     return d;
   }
   function laden() {
@@ -70,7 +89,7 @@
       if (d && Array.isArray(d.routines)) return migrieren(d);
     } catch (e) { /* kaputte Daten: neu anfangen */ }
     // Erster Start
-    return { routines: standardRoutinen(), log: {}, petName: 'Pixel', v: 4 };
+    return { routines: [], log: {}, petName: 'Pixel', v: 5 };
   }
   let db = laden();
   const speichern = () => localStorage.setItem(KEY, JSON.stringify(db));
@@ -406,6 +425,27 @@
         </button>`).join('')
       : '<p class="hint">Noch keine Routinen.</p>';
   }
+  function renderVorschlaege() {
+    const hat = new Set(db.routines.map((r) => r.name.trim().toLowerCase()));
+    const offen = VORSCHLAEGE.filter((x) => !hat.has(x.name.toLowerCase()));
+    $('vorschlaege').hidden = !offen.length;
+    $('vorschlaege-liste').innerHTML = KATS.map(([kat, titel]) => {
+      const gruppe = offen.filter((x) => x.kat === kat);
+      if (!gruppe.length) return '';
+      return `<p class="feld-titel">${titel}</p><div class="chips">${gruppe.map((x) =>
+        `<button type="button" class="chip" data-vorschlag="${esc(x.name)}" style="--c:${esc(x.farbe)}"><span>${esc(x.emoji)}</span> ${esc(x.name)}${x.limit ? ' (max.)' : ''}</button>`).join('')}</div>`;
+    }).join('');
+  }
+  $('vorschlaege-liste').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-vorschlag]');
+    if (!b) return;
+    const x = VORSCHLAEGE.find((v) => v.name === b.dataset.vorschlag);
+    if (!x) return;
+    db.routines.push({ id: uid(), ...x });
+    speichern();
+    toast(`${x.emoji} ${x.name} ist in deiner Liste. Antippen zum Anpassen.`);
+    render();
+  });
   $('verwalten').addEventListener('click', (e) => {
     const z = e.target.closest('[data-edit]');
     if (z) oeffneForm(db.routines.find((x) => x.id === z.dataset.edit));
@@ -546,6 +586,7 @@
   function render() {
     renderHeute();
     renderVerwalten();
+    renderVorschlaege();
   }
 
   /* ---------- Neuigkeiten ---------- */
