@@ -29,7 +29,18 @@
 <main>
   <!-- HEUTE -->
   <section id="view-heute" class="view active">
-    <div id="woche" class="woche" aria-label="Die letzten 7 Tage"></div>
+    <div class="tagwahl">
+      <button id="tag-zurueck" class="pfeil" aria-label="Einen Tag zurück">‹</button>
+      <label class="tagwahl-mitte">
+        <b id="tag-titel">Heute</b>
+        <span id="tag-hinweis">Tippen für einen anderen Tag</span>
+        <input id="tag-datum" type="date" aria-label="Tag auswählen">
+      </label>
+      <button id="tag-vor" class="pfeil" aria-label="Einen Tag vor">›</button>
+    </div>
+    <button id="tag-heute" class="heute-btn" hidden>Zurück zu heute</button>
+
+    <div id="woche" class="woche" aria-label="Die 7 Tage bis zum angezeigten Tag"></div>
 
     <div class="ring-card">
       <svg viewBox="0 0 120 120" class="ring" aria-hidden="true">
@@ -51,7 +62,7 @@
     </div>
   </section>
 
-  <!-- TAMAGOTCHI -->
+  <!-- CAPYBARA -->
   <section id="view-pet" class="view">
     <div class="pet-buehne">
       <div id="pet" class="pet-wrap" data-mood="zufrieden"></div>
@@ -70,7 +81,38 @@
       <div class="bar bar-xp"><i id="wachstum-bar"></i></div>
     </div>
 
-    <p class="hint">Erfüllst du deine Routinen, blüht er auf. Lässt du sie liegen, wird er müde und traurig. Die Energie zählt Heute am meisten, dazu die letzten Tage.</p>
+    <p class="hint">Erfüllst du deine Routinen, wächst er. Lässt du sie liegen, wird er müde und traurig. Die Energie zählt den heutigen Tag am meisten, dazu die letzten Tage.</p>
+  </section>
+
+  <!-- STATISTIK -->
+  <section id="view-statistik" class="view">
+    <div id="zeitraum" class="seg" role="group" aria-label="Zeitraum">
+      <button data-tage="7">7 Tage</button>
+      <button data-tage="30" class="an">30 Tage</button>
+      <button data-tage="90">90 Tage</button>
+      <button data-tage="0">Alles</button>
+    </div>
+
+    <div id="kennzahlen" class="kennzahlen"></div>
+
+    <h2 class="sec">Verlauf</h2>
+    <div class="karte-stat">
+      <svg id="verlauf" viewBox="0 0 320 150" preserveAspectRatio="none" class="verlauf" role="img" aria-label="Erfüllung pro Tag"></svg>
+      <div id="verlauf-achse" class="achse"></div>
+    </div>
+
+    <h2 class="sec">Kalender, 12 Wochen</h2>
+    <div class="karte-stat">
+      <div id="kalender" class="kalender" aria-label="Erfüllung pro Tag im Kalender"></div>
+      <p class="hint kl">Je heller das Feld, desto mehr hast du an diesem Tag geschafft.</p>
+    </div>
+
+    <h2 class="sec">Wochentage</h2>
+    <div id="wochentage" class="karte-stat wochentage"></div>
+
+    <h2 class="sec">Pro Routine</h2>
+    <div id="routinen-stat" class="routinen-stat"></div>
+    <p class="hint">Zählt Tage ab dem ersten Eintrag. Bei Höchstgrenzen zählen nur Tage, an denen du etwas eingetragen hast.</p>
   </section>
 
   <!-- ROUTINEN -->
@@ -83,6 +125,20 @@
       <p class="hint">Tippe auf eine Idee, dann landet sie in deiner Liste. Dort kannst du sie antippen und Ziel, Schritt, Symbol und Farbe selbst einstellen.</p>
       <div id="vorschlaege-liste"></div>
     </section>
+
+    <h2 class="sec">Dein Tag</h2>
+    <label class="feld">Mein Tag endet um
+      <select id="grenze">
+        <option value="0">00:00 Uhr (Mitternacht)</option>
+        <option value="1">01:00 Uhr</option>
+        <option value="2">02:00 Uhr</option>
+        <option value="3">03:00 Uhr</option>
+        <option value="4">04:00 Uhr</option>
+        <option value="5">05:00 Uhr</option>
+        <option value="6">06:00 Uhr</option>
+      </select>
+    </label>
+    <p class="hint">Gehst du zum Beispiel um 2 Uhr nachts schlafen, wähl 02:00 Uhr. Bis dahin zählt noch der Vortag. Vergangene Tage trägst du jederzeit über die Pfeile im Reiter Heute nach.</p>
 
     <h2 class="sec">Sicherung</h2>
     <div class="row">
@@ -100,8 +156,12 @@
     <span>Heute</span>
   </button>
   <button data-view="pet" class="nav">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-4.5 0-8-3.2-8-7.5C4 8.6 7.5 4 12 4s8 4.6 8 9.5c0 4.3-3.5 7.5-8 7.5z"/><circle cx="9.3" cy="12" r=".9" fill="currentColor"/><circle cx="14.7" cy="12" r=".9" fill="currentColor"/><path d="M9.5 15.4c1.5 1 3.5 1 5 0"/></svg>
-    <span>Tamagotchi</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="5.5"/><circle cx="9" cy="11.5" r=".9" fill="currentColor"/><circle cx="15" cy="11.5" r=".9" fill="currentColor"/><path d="M10.5 15.5h3"/></svg>
+    <span>Capybara</span>
+  </button>
+  <button data-view="statistik" class="nav">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V12M12 20V5M19 20v-7"/></svg>
+    <span>Statistik</span>
   </button>
   <button data-view="routinen" class="nav">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6h11M5 12h11M5 18h7"/><path d="M18 15l2 2 3-4"/></svg>
