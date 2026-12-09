@@ -225,3 +225,7 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 
 /* Dock mit vier Feldern: etwas kleinere Schrift */
 .dock .nav span{font-size:11px}
+
+/* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
+:focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
