@@ -4,12 +4,12 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v7';
+  const NEWS_ID = 'habit-v8';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Neu: Nachtrag. Mit den Pfeilen oben im Reiter „Heute“ gehst du in vergangene Tage und trägst dort Routinen rückwirkend nach.',
-    'Neu: Dein Tag. Unter „Routinen“ stellst du ein, wann dein Tag endet, zum Beispiel um 2 Uhr nachts. Bis dahin zählt noch der Vortag.',
-    'Neu: Das Capybara ersetzt den Pixel. Es wächst mit deinen Routinen. Unter „Statistik“ findest du alle Zahlen.',
+    'Neu: Notiz zu jedem Tag. Unter „Heute“ klappst du „Notiz zu diesem Tag“ auf und schreibst, wie der Tag war.',
+    'Nachtrag: Mit den Pfeilen oben im Reiter „Heute“ gehst du in vergangene Tage und trägst dort Routinen rückwirkend nach.',
+    'Dein Tag: Unter „Routinen“ stellst du ein, wann dein Tag endet. Bis dahin zählt noch der Vortag.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -295,6 +295,10 @@
     $('tag-hinweis').textContent = istHeute ? 'Tippen für einen anderen Tag' : 'Nachtrag für diesen Tag';
     $('tag-datum').max = heuteKey();
     $('tag-datum').value = T;
+    // Tagesnotiz: wird pro Tag gespeichert (db.notizen[Tag])
+    const notiz = $('tag-notiz');
+    if (document.activeElement !== notiz) notiz.value = (db.notizen && db.notizen[T]) || '';
+    $('tagesnotiz').open = !!(db.notizen && db.notizen[T]);
     $('tag-vor').disabled = istHeute;
     $('tag-heute').hidden = istHeute;
     if (aktuelleSeite === 'heute') $('titel').textContent = istHeute ? 'Heute' : 'Nachtrag';
@@ -381,6 +385,14 @@
     ansicht = neu >= heuteKey() ? null : neu;
     render();
   }
+  // Tagesnotiz speichern, sobald das Feld verlassen wird; leer löscht sie
+  $('tag-notiz').addEventListener('change', (e) => {
+    const t = e.target.value.trim().slice(0, 400);
+    db.notizen = db.notizen || {};
+    if (t) db.notizen[tag()] = t; else delete db.notizen[tag()];
+    speichern();
+    toast('Notiz gespeichert');
+  });
   $('tag-zurueck').addEventListener('click', () => wechsle(-1));
   $('tag-vor').addEventListener('click', () => wechsle(1));
   $('tag-heute').addEventListener('click', () => { ansicht = null; render(); });

@@ -229,3 +229,9 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 /* Feinschliff: sichtbarer Fokus für Tastatur, ruhige Bewegung bei reduzierter Bewegung */
 :focus-visible{outline:2px solid var(--accent,#3b82f6);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Notiz zu einem Tag */
+.tagesnotiz{margin:14px 4px 0;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line,rgba(255,255,255,.12));padding:10px 14px}
+.tagesnotiz summary{cursor:pointer;font-weight:700;color:var(--muted,#9aa0c8);list-style:none}
+.tagesnotiz summary::-webkit-details-marker{display:none}
+.tagesnotiz textarea{width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.12));background:rgba(0,0,0,.15);color:inherit;font:inherit;font-size:16px;resize:vertical}
