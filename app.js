@@ -4,12 +4,13 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v8';
+  const NEWS_ID = 'habit-v11';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Neu: Notiz zu jedem Tag. Unter „Heute“ klappst du „Notiz zu diesem Tag“ auf und schreibst, wie der Tag war.',
-    'Nachtrag: Mit den Pfeilen oben im Reiter „Heute“ gehst du in vergangene Tage und trägst dort Routinen rückwirkend nach.',
-    'Dein Tag: Unter „Routinen“ stellst du ein, wann dein Tag endet. Bis dahin zählt noch der Vortag.',
+    'Erfolg sichtbar: Geschaffte Routinen leuchten kurz auf, und wenn der ganze Tag voll ist, feiert der Ring mit.',
+    'Rückgängig: Eine gelöschte Routine holst du samt Verlauf über „Rückgängig“ in der Meldung zurück.',
+    'Weicher: Karten erscheinen gestaffelt, Fenster gleiten rein und raus, Esc schließt sie.',
+    'Besser lesbar: Der Hinweis oben ist jetzt hell auf dunkel, alle Knöpfe sind mindestens 44 px groß.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -284,6 +285,7 @@
   }
 
   /* ---------- Heute ---------- */
+  let ringVorher = null, ringTag = null;
   function renderHeute() {
     const k = tag();
     const istHeute = k === heuteKey();
@@ -317,6 +319,14 @@
     const f = anteil(T);
     $('ring-fg').style.strokeDashoffset = String(RING_U * (1 - f));
     $('ring-pct').textContent = Math.round(f * 100) + ' %';
+    const rc = document.querySelector('.ring-card');
+    const komplett = db.routines.length > 0 && f >= 1;
+    if (komplett && ringVorher !== null && ringVorher < 1 && ringTag === T) {
+      rc.classList.remove('feier'); void rc.offsetWidth; rc.classList.add('feier');
+      setTimeout(() => toast('🎉 Alles für heute geschafft!'), 700);
+    }
+    rc.classList.toggle('komplett', komplett);
+    ringVorher = f; ringTag = T;
     const fertig = db.routines.filter((r) => fertigAm(T, r)).length;
     $('ring-sub').textContent = db.routines.length
       ? `${fertig} von ${db.routines.length} Routinen erledigt`
@@ -425,7 +435,9 @@
     render();
     // Animation nur für die gerade geänderte Karte
     const karte = document.querySelector(`.karte[data-id="${r.id}"]`);
-    if (karte) { karte.classList.add('pop'); setTimeout(() => karte.classList.remove('pop'), 400); }
+    const geschafft = nv >= r.ziel && c < r.ziel;
+    if (karte) { const k = geschafft ? 'geschafft' : 'pop'; karte.classList.add(k); setTimeout(() => karte.classList.remove(k), 650); }
+    if (geschafft && navigator.vibrate) navigator.vibrate([12, 40, 18]);
   }
 
   $('liste').addEventListener('click', (e) => {
@@ -664,10 +676,24 @@
     $('f-limit').checked = !!(r && r.limit);
     $('f-loeschen').hidden = !r;
     bauFormAuswahl();
+    clearTimeout($('sheet')._zu); $('sheet').classList.remove('zu');
     $('sheet').hidden = false;
     setTimeout(() => $('f-name').focus(), 50);
   }
-  const schliesseForm = () => { $('sheet').hidden = true; };
+  // Weich schließen (bei reduzierter Bewegung sofort)
+  function schliesse(el) {
+    if (el.hidden) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.hidden = true; return; }
+    el.classList.add('zu');
+    clearTimeout(el._zu);
+    el._zu = setTimeout(() => { el.hidden = true; el.classList.remove('zu'); }, 180);
+  }
+  const schliesseForm = () => schliesse($('sheet'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('sheet').hidden) schliesseForm();
+    else if (!$('news').hidden) $('btn-news').click();
+  });
 
   $('btn-neu').addEventListener('click', () => oeffneForm(null));
   $('f-abbruch').addEventListener('click', schliesseForm);
@@ -700,11 +726,18 @@
     if (!formId) return;
     const r = db.routines.find((x) => x.id === formId);
     if (!confirm(`„${r.name}“ wirklich löschen? Der Verlauf dazu geht verloren.`)) return;
-    db.routines = db.routines.filter((x) => x.id !== formId);
-    for (const k in db.log) delete db.log[k][formId];
+    // Für „Rückgängig“: Routine, Position und Verlauf merken
+    const pos = db.routines.indexOf(r), id = formId, verlauf = {};
+    for (const k in db.log) if (db.log[k][id] !== undefined) verlauf[k] = db.log[k][id];
+    db.routines = db.routines.filter((x) => x.id !== id);
+    for (const k in db.log) delete db.log[k][id];
     speichern();
     schliesseForm();
-    toast('Routine gelöscht');
+    toast('Routine gelöscht', () => {
+      db.routines.splice(Math.min(pos, db.routines.length), 0, r);
+      for (const k in verlauf) { db.log[k] = db.log[k] || {}; db.log[k][id] = verlauf[k]; }
+      speichern(); render(); toast('Wiederhergestellt');
+    });
     render();
   });
 
@@ -757,12 +790,18 @@
 
   /* ---------- Hilfen ---------- */
   let toastTimer;
-  function toast(text) {
+  function toast(text, rueckgaengig) {
     const t = $('toast');
     t.textContent = text;
+    if (rueckgaengig) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = 'Rückgängig';
+      b.addEventListener('click', () => { t.hidden = true; rueckgaengig(); });
+      t.append(b);
+    }
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.hidden = true; }, 1800);
+    toastTimer = setTimeout(() => { t.hidden = true; }, rueckgaengig ? 5000 : 1800);
   }
 
   function render() {
@@ -781,7 +820,7 @@
   }
   $('btn-news').addEventListener('click', () => {
     localStorage.setItem(NEWS_KEY, NEWS_ID);
-    $('news').hidden = true;
+    schliesse($('news'));
   });
 
   /* ---------- Start ---------- */
