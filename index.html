@@ -64,6 +64,7 @@
       <p>Noch keine Routinen. Such dir unter „Routinen“ eine Idee aus oder leg selbst eine an, dein Begleiter wartet.</p>
       <button class="cta" data-goto="routinen">Erste Routine anlegen</button>
     </div>
+    <div class="push-platz" data-push-platz></div>
   </section>
 
   <!-- CAPYBARA -->
@@ -90,6 +91,10 @@
 
   <!-- STATISTIK -->
   <section id="view-statistik" class="view">
+    <div id="stat-leer" class="stat-leer" hidden>
+      <span aria-hidden="true">📈</span>
+      <div><b>Hier wächst dein Verlauf</b><p>Sobald du etwas abhakst, füllen sich Kennzahlen, Kalender und Kurve. Schon ein Tag reicht für den Anfang.</p></div>
+    </div>
     <div id="zeitraum" class="seg" role="group" aria-label="Zeitraum">
       <button data-tage="7">7 Tage</button>
       <button data-tage="30" class="an">30 Tage</button>
@@ -238,6 +243,7 @@
 <script src="app.js"></script>
 <script src="hilfe.js" data-app="Habit-Tracker" data-accent="#5ef2c2" data-bottom="90" defer></script>
 <script src="push.js" data-app="Habit-Tracker" defer></script>
+<script src="pushplatz.js"></script>
 <script src="ziehen.js"></script>
 </body>
 </html>

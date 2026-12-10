@@ -258,3 +258,15 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 .tagesnotiz summary{cursor:pointer;min-height:28px;display:flex;align-items:center;font-weight:700;color:var(--muted,#9aa0c8);list-style:none}
 .tagesnotiz summary::-webkit-details-marker{display:none}
 .tagesnotiz textarea{width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.12));background:rgba(0,0,0,.15);color:inherit;font:inherit;font-size:16px;resize:vertical}
+
+/* Durchgang 2: Knopf „Erinnerungen aufs Handy“ sitzt im Seiteninhalt statt schwebend (pushplatz.js) */
+.push-platz:empty{display:none}
+.push-platz{display:flex;justify-content:center;margin:20px 0 4px}
+.push-platz [data-push-knopf]{position:static!important;min-height:44px;padding:10px 18px!important;box-shadow:none!important}
+
+/* Durchgang 2: Leerzustand Statistik, ruhige Zahlen */
+.stat-leer{display:flex;gap:14px;align-items:flex-start;margin:0 0 14px;padding:16px;border-radius:20px;background:linear-gradient(160deg,rgba(94,242,194,.12),rgba(122,162,255,.06));border:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.stat-leer span{font-size:28px;line-height:1}
+.stat-leer b{display:block;font-family:var(--display);font-size:17px}
+.stat-leer p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ring-text b,.kenn b,.messer-kopf b,.info p b,.serie,.wochentage .wz b,.rs-kopf b{font-variant-numeric:tabular-nums}

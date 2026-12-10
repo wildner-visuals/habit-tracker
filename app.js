@@ -4,13 +4,12 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v11';
+  const NEWS_ID = 'habit-v12';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Erfolg sichtbar: Geschaffte Routinen leuchten kurz auf, und wenn der ganze Tag voll ist, feiert der Ring mit.',
-    'Rückgängig: Eine gelöschte Routine holst du samt Verlauf über „Rückgängig“ in der Meldung zurück.',
-    'Weicher: Karten erscheinen gestaffelt, Fenster gleiten rein und raus, Esc schließt sie.',
-    'Besser lesbar: Der Hinweis oben ist jetzt hell auf dunkel, alle Knöpfe sind mindestens 44 px groß.',
+    'Platz frei: „Erinnerungen aufs Handy“ schwebt nicht mehr über deinen Karten, sondern steht unten im Reiter „Heute“.',
+    'Statistik ohne Einträge zeigt jetzt einen kurzen Hinweis statt lauter Nullen.',
+    'Feinere Zahlen: Prozent, Serien und Kennzahlen stehen in gleicher Breite und springen nicht mehr.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
@@ -511,6 +510,8 @@
   /* ---------- Statistik ---------- */
   let zeitraum = 30; // 0 = alles
   function renderStatistik() {
+    // Noch gar nichts eingetragen: freundlicher Hinweis statt einer Wand aus Nullen
+    $('stat-leer').hidden = Object.values(db.log).some((t) => t && Object.keys(t).length);
     document.querySelectorAll('#zeitraum button').forEach((b) => b.classList.toggle('an', Number(b.dataset.tage) === zeitraum));
     const tage = tageListe(zeitraum);
     const ende = heuteKey();
