@@ -43,12 +43,6 @@ input,select,textarea{font-size:16px}
 
 main{padding:0 16px}
 .view{display:none;animation:rein .3s var(--ease) both}
-/* Karten erscheinen gestaffelt */
-.view.active .liste>*,.view.active .routinen-stat>*,.view.active .kennzahlen>*{animation:rein .3s var(--ease) both}
-.view.active .liste>:nth-child(2),.view.active .routinen-stat>:nth-child(2),.view.active .kennzahlen>:nth-child(2){animation-delay:.04s}
-.view.active .liste>:nth-child(3),.view.active .routinen-stat>:nth-child(3),.view.active .kennzahlen>:nth-child(3){animation-delay:.08s}
-.view.active .liste>:nth-child(4),.view.active .routinen-stat>:nth-child(4),.view.active .kennzahlen>:nth-child(4){animation-delay:.12s}
-.view.active .liste>:nth-child(n+5),.view.active .routinen-stat>:nth-child(n+5){animation-delay:.16s}
 .view.active{display:block}
 @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 

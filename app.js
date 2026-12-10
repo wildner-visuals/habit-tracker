@@ -4,12 +4,10 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v12';
+  const NEWS_ID = 'habit-v13';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Platz frei: „Erinnerungen aufs Handy“ schwebt nicht mehr über deinen Karten, sondern steht unten im Reiter „Heute“.',
-    'Statistik ohne Einträge zeigt jetzt einen kurzen Hinweis statt lauter Nullen.',
-    'Feinere Zahlen: Prozent, Serien und Kennzahlen stehen in gleicher Breite und springen nicht mehr.',
+    'Ruhigere Oberfläche: Beim Antippen blinkt nichts mehr kurz schwarz auf, die Karten bleiben stehen.',
   ];
   const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
