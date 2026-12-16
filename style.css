@@ -264,3 +264,34 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 .stat-leer b{display:block;font-family:var(--display);font-size:17px}
 .stat-leer p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .ring-text b,.kenn b,.messer-kopf b,.info p b,.serie,.wochentage .wz b,.rs-kopf b{font-variant-numeric:tabular-nums}
+
+/* Ruhetage und Wochenrückblick */
+.ruhe-btn{display:block;min-height:44px;margin:-4px auto 12px;padding:0 18px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-family:var(--display);font-weight:700;font-size:14px}
+.ruhe-btn[aria-pressed="true"]{color:#c9b8ff;border-color:rgba(196,155,255,.5);background:rgba(196,155,255,.12)}
+.tag.ruhe .kreis{background:rgba(196,155,255,.55)}
+.ring-card.ruhe{border-color:rgba(196,155,255,.45);box-shadow:none}
+.ring-card.ruhe #ring-pct{font-size:30px;color:#c9b8ff;background:none}
+.ring-card.ruhe .ring .fg{stroke:#c49bff}
+.kalender i.ruhe{background:rgba(196,155,255,.4)}
+.wt-wahl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.wt-wahl button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);font-family:var(--display);font-weight:700;font-size:14px}
+.wt-wahl button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0b0d1e}
+.rueckblick{margin-bottom:16px;background:linear-gradient(160deg,rgba(94,242,194,.12),rgba(122,162,255,.07))}
+.rb-kopf{display:flex;align-items:center;justify-content:space-between;text-align:center}
+.rb-kopf h2{font-size:18px}
+.rb-kopf span{color:var(--muted);font-size:13px}
+.rb-gross{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:10px 0 6px}
+.rb-gross b{font-family:var(--display);font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.rb-diff{font-weight:700;font-size:14px}.rb-diff.hoch{color:var(--accent)}.rb-diff.runter{color:var(--gold)}
+.rb-balken{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:92px;margin:12px 0}
+.rb-balken div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;min-height:0}
+.rb-balken i{width:100%;height:calc(var(--h)*.74);min-height:4px;border-radius:6px;background:linear-gradient(180deg,#38d6ff,var(--accent))}
+.rb-balken i.ruhe{background:rgba(196,155,255,.3)}
+.rb-balken span{font-size:12px;color:var(--muted)}
+.rueckblick p{margin:4px 0;font-size:15px}
+.rueckblick .ghost{width:100%;min-height:48px;margin-top:12px}
+
+.rb-balken i.kommt{background:rgba(255,255,255,.1)}
+.rueckblick{margin-top:10px}
+#datum{white-space:nowrap}
+.toast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px)!important;text-align:center;border-radius:20px!important}

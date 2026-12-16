@@ -53,7 +53,9 @@
       </div>
     </div>
 
+    <button id="ruhe" class="ruhe-btn" type="button" hidden></button>
     <div id="liste" class="liste"></div>
+    <p id="pause" class="hint pause" hidden></p>
     <details class="tagesnotiz" id="tagesnotiz">
       <summary>📝 Notiz zu diesem Tag</summary>
       <textarea id="tag-notiz" rows="3" maxlength="400" placeholder="Wie war der Tag? Was lief gut, was nicht?"></textarea>
@@ -95,6 +97,16 @@
       <span aria-hidden="true">📈</span>
       <div><b>Hier wächst dein Verlauf</b><p>Sobald du etwas abhakst, füllen sich Kennzahlen, Kalender und Kurve. Schon ein Tag reicht für den Anfang.</p></div>
     </div>
+    <section class="karte-stat rueckblick" aria-label="Wochenrückblick">
+      <div class="rb-kopf">
+        <button id="rb-zurueck" class="pfeil" aria-label="Eine Woche zurück">‹</button>
+        <div><h2 id="rb-titel">Diese Woche</h2><span id="rb-zeit"></span></div>
+        <button id="rb-vor" class="pfeil" aria-label="Eine Woche vor">›</button>
+      </div>
+      <div id="rb-inhalt"></div>
+      <button id="rb-teilen" class="ghost" type="button">Rückblick teilen</button>
+    </section>
+
     <div id="zeitraum" class="seg" role="group" aria-label="Zeitraum">
       <button data-tage="7">7 Tage</button>
       <button data-tage="30" class="an">30 Tage</button>
@@ -214,6 +226,9 @@
         <input id="f-schritt" type="number" min="1" max="1000" value="1" inputmode="numeric">
       </label>
     </div>
+
+    <p class="feld-titel">An diesen Tagen</p>
+    <div id="f-tage" class="wt-wahl" role="group" aria-label="Wochentage"></div>
 
     <p class="feld-titel">Farbe</p>
     <div id="f-farben" class="farben"></div>
