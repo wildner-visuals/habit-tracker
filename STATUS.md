@@ -1,5 +1,9 @@
 # Habit-Tracker, Stand 17. Dezember 2026
 
+## 18. Dezember 2026 (habit-v17)
+- Wochenrückblick als Bild teilen. Warum: Fortschritt sichtbar machen.
+- Offen: nicht auf dem echten iPhone getestet.
+
 Version habit-v16, live: https://wildner-visuals.github.io/habit-tracker/
 
 ## Optik-Runde 2: was und warum
