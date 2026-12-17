@@ -1,0 +1,19 @@
+# Habit-Tracker, Stand 17. Dezember 2026
+
+Version habit-v16, live: https://wildner-visuals.github.io/habit-tracker/
+
+## Optik-Runde 2: was und warum
+- Rosa, Gelb und Orange durch Violett `#8f7bff`, Hellblau `#a9bcff`, Türkis und Hellgrün ersetzt, auch in gespeicherten Routinen (`FARBE_NEU`, eins zu eins). Warum: Geschmack von Julius, gleiche Farbwelt wie die To-Do-App. Nachtblau, Mint und Türkis bleiben.
+- Häkchen-Routinen als eine Zeile mit Kreis rechts. Warum: Der große Knopf verdoppelte die Kartenhöhe, die Tagesliste war unnötig lang.
+- Wochenleiste ragte rechts über den Rand hinaus, jetzt im Raster. „Heute“ stand dreimal untereinander, die Tageswahl heißt heute „Letzte 7 Tage“.
+- Ring leuchtet in Mint statt Weiß, farbige Streifen an den Karten und bunte Vorschläge weg. Warum: weniger Unruhe, die Farbe steckt im Symbolfeld.
+- Ohne Routinen sind Ring und Notizfeld ausgeblendet. Warum: Der Startknopf lag halb unter der Leiste.
+- `color-scheme: dark`. Warum: Kästchen und Auswahlfelder waren weiß.
+- App-Symbol: Capybara im Fortschrittsring statt Wesen in Rosa und Gelb.
+
+## Regeln
+- Keine persönlichen Gewohnheiten als Standard. Alles bleibt lokal (`habit.v1`).
+- Bei Änderungen: `VERSION` in `sw.js` und `NEWS_ID` in `app.js` erhöhen.
+
+## Offen
+- Nicht auf dem echten iPhone getestet. Ein schon installiertes Symbol aktualisiert iOS erst nach erneutem Hinzufügen zum Home-Bildschirm.

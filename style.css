@@ -1,5 +1,6 @@
 /* Habit-Tracker: dunkel, leuchtend, ruhige Bewegung */
 :root{
+  color-scheme:dark;
   --bg:#0b0d1e;
   --surface:#161932;
   --raised:#1d2143;
@@ -7,8 +8,8 @@
   --muted:#9aa0c8;
   --line:rgba(255,255,255,.12);
   --accent:#5ef2c2;
-  --accent-2:#ff6fb5;
-  --gold:#ffc857;
+  --accent-2:#8f7bff;
+  --gold:#a9bcff;
   --font:-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;
   --display:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
   --safe-b:env(safe-area-inset-bottom);
@@ -31,7 +32,7 @@ input,select,textarea{font-size:16px}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(120% 80% at 50% -10%,#241b4d 0%,var(--bg) 55%)}
 .bg span{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
 .bg span:nth-child(1){background:#5ef2c2;left:-20vmax;top:-18vmax}
-.bg span:nth-child(2){background:#ff6fb5;right:-22vmax;top:20vh;animation-duration:28s}
+.bg span:nth-child(2){background:#8f7bff;right:-22vmax;top:20vh;animation-duration:28s}
 .bg span:nth-child(3){background:#7aa2ff;left:10vw;bottom:-30vmax;animation-duration:30s}
 @keyframes drift{to{transform:translate(6vw,4vh) scale(1.08)}}
 
@@ -39,7 +40,7 @@ input,select,textarea{font-size:16px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(54px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left))}
 .eyebrow{margin:0 0 2px;color:var(--muted);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .top h1{font-size:34px;line-height:1.05}
-.serie{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.35);color:var(--gold);font-family:var(--display);font-weight:700;white-space:nowrap}
+.serie{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(169,188,255,.12);border:1px solid rgba(169,188,255,.3);color:var(--gold);font-family:var(--display);font-weight:700;white-space:nowrap}
 
 main{padding:0 16px}
 .view{display:none;animation:rein .3s var(--ease) both}
@@ -47,8 +48,8 @@ main{padding:0 16px}
 @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* Woche */
-.woche{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 16px}
-.tag{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.woche{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 16px}
+.tag{min-width:0;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
 .tag .kreis{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(255,255,255,.08) 0);position:relative}
 .tag .kreis::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--bg)}
 .tag .kreis b{position:relative;z-index:1;font-size:11px;color:var(--text);font-family:var(--display)}
@@ -59,14 +60,13 @@ main{padding:0 16px}
 .ring-card{position:relative;display:flex;align-items:center;gap:18px;padding:18px;margin-bottom:14px;border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid var(--line);backdrop-filter:blur(12px)}
 .ring{width:112px;height:112px;flex:none;transform:rotate(-90deg);overflow:visible}
 .ring .spur{fill:none;stroke:rgba(255,255,255,.08);stroke-width:10}
-.ring .fg{fill:none;stroke:url(#x);stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 8px currentColor)}
+.ring .fg{fill:none;color:rgba(94,242,194,.45);stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73;transition:stroke-dashoffset .8s cubic-bezier(.2,.8,.2,1),stroke .4s;filter:drop-shadow(0 0 8px currentColor)}
 .ring-text b{display:block;font-family:var(--display);font-size:34px;line-height:1}
 .ring-text span{color:var(--muted);font-size:14px}
 
 /* Routinen-Karten */
 .liste{display:grid;gap:12px}
 .karte{position:relative;padding:16px;border-radius:22px;background:var(--raised);border:1px solid var(--line);overflow:hidden;transition:transform .2s,box-shadow .4s,border-color .4s}
-.karte::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
 .karte.fertig{border-color:color-mix(in srgb,var(--c) 60%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),0 10px 30px -12px var(--c)}
 .karte-kopf{display:flex;align-items:center;gap:12px}
 .emo{width:48px;height:48px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--c) 18%,transparent)}
@@ -74,23 +74,21 @@ main{padding:0 16px}
 .info h3{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .info p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .info p b{color:var(--text);font-family:var(--display)}
-.fertig-btn{width:44px;height:44px;flex:none;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:18px;color:var(--muted);transition:all .25s}
+.fertig-btn{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 55%,transparent);display:grid;place-items:center;font-size:18px;color:var(--muted);transition:all .25s}
 .karte.fertig .fertig-btn{background:var(--c);border-color:var(--c);color:#0b0d1e}
 .bar{height:10px;margin:14px 0 0;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 60%,#fff));box-shadow:0 0 12px var(--c);transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .bar-xp i{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
 .schritte{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:14px}
-.schritte button,.abhaken{padding:13px 10px;border-radius:16px;font-family:var(--display);font-weight:700;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:transform .1s,background .2s}
+.schritte button{padding:13px 10px;border-radius:16px;font-family:var(--display);font-weight:700;font-size:16px;background:rgba(255,255,255,.06);border:1px solid var(--line);transition:transform .1s,background .2s}
 .schritte .plus{background:var(--c);color:#0b0d1e;border-color:transparent;box-shadow:0 6px 18px -8px var(--c)}
 .schritte button:disabled{opacity:.35}
-.abhaken{width:100%;margin-top:14px}
-.abhaken.an{background:var(--c);color:#0b0d1e;border-color:transparent;box-shadow:0 6px 18px -8px var(--c)}
 .pop{animation:pop .35s var(--ease)}
 @keyframes pop{40%{transform:scale(1.03)}}
 /* Erfolg: Karte leuchtet kurz auf, Haken springt */
 .karte.geschafft{animation:geschafft .6s var(--ease)}
 @keyframes geschafft{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}40%{transform:scale(1.025)}100%{box-shadow:0 0 0 18px transparent}}
-.karte.geschafft .fertig-btn,.karte.geschafft .abhaken{animation:haken .5s var(--ease)}
+.karte.geschafft .fertig-btn{animation:haken .5s var(--ease)}
 @keyframes haken{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 /* Ganzer Tag geschafft */
 .ring-card.komplett{border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent),0 16px 40px -16px var(--accent)}
@@ -139,7 +137,8 @@ main{padding:0 16px}
 .sprech{position:relative;margin:14px 6px 18px;padding:16px 18px;border-radius:20px;background:var(--raised);border:1px solid var(--line);font-size:16px;text-align:center}
 .sprech::before{content:"";position:absolute;left:50%;top:-8px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:var(--raised);border-left:1px solid var(--line);border-top:1px solid var(--line)}
 .messer{padding:14px 16px;margin-bottom:12px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
-.messer-kopf{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:14px}
+.messer-kopf b{white-space:nowrap}
+.messer-kopf{display:flex;gap:12px;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:14px}
 .messer-kopf b{font-family:var(--display);font-size:20px;color:var(--text)}
 .messer-kopf em{font-style:normal;color:var(--text)}
 .messer .bar{margin-top:10px;height:12px}
@@ -184,7 +183,7 @@ main{padding:0 16px}
 
 /* Höchstgrenze (Zigaretten) */
 .check{display:flex;gap:10px;align-items:center;margin:6px 0 12px;font-size:16px;color:var(--text,#fff)}
-.check input{width:22px;height:22px;accent-color:#5ef2c2}
+.check input{flex:none;width:22px;height:22px;accent-color:#5ef2c2}
 .zigs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
 .zig{width:26px;height:12px;border-radius:3px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);transition:background .2s}
 .zig.an{background:var(--c);border-color:var(--c)}
@@ -192,7 +191,7 @@ main{padding:0 16px}
 .karte.limit.ueber{box-shadow:0 0 0 1.5px #ff4d5e inset}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
-.chip{min-height:44px;padding:9px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 14%,transparent);font-size:14px;font-weight:600;color:inherit}
+.chip{min-height:44px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:14px;font-weight:600;color:inherit}
 .chip:active{transform:scale(.96)}
 
 /* Tagesauswahl (Nachtrag) */
@@ -230,8 +229,7 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 .wochentage .wz b{text-align:right;font-family:var(--display)}
 .wochentage .bar{margin:0}
 .routinen-stat{display:grid;gap:10px}
-.rs{position:relative;padding:14px 14px 14px 18px;border-radius:18px;background:var(--raised);border:1px solid var(--line);overflow:hidden}
-.rs::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+.rs{position:relative;padding:14px;border-radius:18px;background:var(--raised);border:1px solid var(--line);overflow:hidden}
 .rs-kopf{display:flex;align-items:center;gap:10px}
 .rs-kopf .emo{width:40px;height:40px;font-size:20px;border-radius:14px}
 .rs-kopf .info p{font-size:13px}
@@ -295,3 +293,8 @@ select{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1px
 .rueckblick{margin-top:10px}
 #datum{white-space:nowrap}
 .toast{white-space:normal!important;width:max-content;max-width:calc(100vw - 32px)!important;text-align:center;border-radius:20px!important}
+
+/* Optik-Runde 2: Wochenleiste und Tageswahl als eine Einheit, Abstand unter dem Hauptknopf */
+#btn-neu{margin-bottom:16px}
+#vorschlaege .feld-titel{margin:18px 0 8px}
+.gruppe:first-child{margin-top:6px}

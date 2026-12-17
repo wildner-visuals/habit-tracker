@@ -4,15 +4,15 @@
   'use strict';
 
   const KEY = 'habit.v1';
-  const NEWS_ID = 'habit-v15';
+  const NEWS_ID = 'habit-v16';
   const NEWS_KEY = 'habit.news';
   const NEWS = [
-    'Neu: Ruhetage. Lege je Routine fest, an welchen Wochentagen sie dran ist, oder nimm dir einen ganzen Tag frei. Deine Serie bleibt bestehen.',
-    'Neu: Wochenrückblick im Reiter Statistik, mit Vergleich zur Vorwoche und zum Teilen.',
-    'Behoben: Eine neue Routine setzt deine bisherige Serie nicht mehr zurück.',
-    'Behoben: Beim Laden einer Sicherung bleiben die Tagesnotizen erhalten.',
+    'Ruhigere Farben: Violett, Türkis und helles Grün statt Rosa, Gelb und Orange. Deine Routinen behalten ihren Platz und Verlauf.',
+    'Häkchen-Routinen sind jetzt eine Zeile: rechts auf den Kreis tippen, fertig. Dazu ein neues Symbol mit deinem Capybara.',
   ];
-  const FARBEN = ['#5ef2c2', '#ff6fb5', '#ffc857', '#7aa2ff', '#ff8a5b', '#c49bff'];
+  const FARBEN = ['#5ef2c2', '#8f7bff', '#b8ec7c', '#7aa2ff', '#38d6ff', '#c49bff'];
+  // Frühere Farben (Rosa, Gelb, Orange) auf die neue Palette umstellen, eins zu eins
+  const FARBE_NEU = { '#ff6fb5': '#8f7bff', '#ffc857': '#b8ec7c', '#ff8a5b': '#38d6ff' };
   const EMOJIS = ['💪', '💊', '📚', '🧘', '🏃', '💧', '🎸', '🥗', '😴', '✍️', '🧹', '🌱', '🎯', '🧠'];
   const STUFEN = [
     { name: 'Baby-Capybara', min: 0 },
@@ -24,6 +24,7 @@
   const RING_U = 2 * Math.PI * 52;
   const KATS = [['routine', 'Routinen'], ['wasser', 'Wasser'], ['essen', 'Essen'], ['supp', 'Supplements'], ['rauchen', 'Rauchen']];
   const KAT_NAME = Object.fromEntries(KATS);
+  const FLAMME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12.6 2.5c.5 3.6-1.6 5.1-3.2 7C7.9 11.2 6.5 12.9 6.5 15.3A5.7 5.7 0 0 0 12.2 21a5.7 5.7 0 0 0 5.7-5.8c0-2.5-1.2-4.3-2.3-5.6-.2 1.500-.8 2.400-1.700 3 .6-3.700.3-7.500-1.300-10.100z"/></svg>';
   const WOCHENTAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
   const $ = (id) => document.getElementById(id);
@@ -87,6 +88,7 @@
     // Tagesgrenze: 0 = Mitternacht. Bis zu dieser Stunde zählt noch der Vortag.
     d.grenze = Number.isInteger(d.grenze) && d.grenze >= 0 && d.grenze <= 6 ? d.grenze : 0;
     if (!d.petName || d.petName === 'Pixel') d.petName = 'Capy';
+    d.routines.forEach((r) => { r.farbe = FARBE_NEU[r.farbe] || r.farbe; });
     d.v = 6;
     return d;
   }
@@ -246,15 +248,15 @@
     else mund = '<path d="M93 127 q7 4 14 0" stroke="#1a100a" stroke-width="3" fill="none" stroke-linecap="round"/>';
 
     const wangen = lacht
-      ? '<ellipse cx="60" cy="108" rx="8" ry="5" fill="#ff6fb5" opacity=".45"/><ellipse cx="140" cy="108" rx="8" ry="5" fill="#ff6fb5" opacity=".45"/>'
+      ? '<ellipse cx="60" cy="108" rx="8" ry="5" fill="#e88f7a" opacity=".4"/><ellipse cx="140" cy="108" rx="8" ry="5" fill="#e88f7a" opacity=".4"/>'
       : '';
 
     // Begleiter auf dem Kopf, je nach Stufe
     const vogel = stage >= 2
-      ? '<g class="vogel"><ellipse cx="146" cy="46" rx="9" ry="6" fill="#ffc857"/><circle cx="154" cy="41" r="4.5" fill="#ffc857"/><path d="M158 41 l6 2 l-6 2z" fill="#ff8a5b"/><circle cx="155" cy="40" r="1.2" fill="#1a100a"/><path d="M138 46 q-6 -6 -2 -12 q6 4 6 12z" fill="#ffc857"/></g>'
+      ? '<g class="vogel"><ellipse cx="146" cy="46" rx="9" ry="6" fill="#7fdcff"/><circle cx="154" cy="41" r="4.5" fill="#7fdcff"/><path d="M158 41 l6 2 l-6 2z" fill="#a9bcff"/><circle cx="155" cy="40" r="1.2" fill="#1a100a"/><path d="M138 46 q-6 -6 -2 -12 q6 4 6 12z" fill="#7fdcff"/></g>'
       : '';
     const blume = stage >= 3
-      ? '<g transform="translate(70 46)"><circle cx="0" cy="-7" r="5" fill="#ff6fb5"/><circle cx="6.5" cy="-2" r="5" fill="#ff6fb5"/><circle cx="4" cy="5.5" r="5" fill="#ff6fb5"/><circle cx="-4" cy="5.5" r="5" fill="#ff6fb5"/><circle cx="-6.5" cy="-2" r="5" fill="#ff6fb5"/><circle r="3.5" fill="#ffc857"/></g>'
+      ? '<g transform="translate(70 46)"><circle cx="0" cy="-7" r="5" fill="#b9a6ff"/><circle cx="6.5" cy="-2" r="5" fill="#b9a6ff"/><circle cx="4" cy="5.5" r="5" fill="#b9a6ff"/><circle cx="-4" cy="5.5" r="5" fill="#b9a6ff"/><circle cx="-6.5" cy="-2" r="5" fill="#b9a6ff"/><circle r="3.5" fill="#7fdcff"/></g>'
       : '';
     const orange = stage >= 4
       ? '<g class="orange" transform="translate(100 40)"><circle r="15" fill="#ff9f43"/><circle r="11" fill="#ffd08a"/><path d="M0 -11 V11 M-11 0 H11 M-8 -8 L8 8 M8 -8 L-8 8" stroke="#ff9f43" stroke-width="2"/><path d="M0 -15 q4 -8 12 -6 q-4 6 -12 6z" fill="#5ef2c2"/></g>'
@@ -266,7 +268,7 @@
       ? '<text class="zzz" x="150" y="50" font-family="ui-rounded,system-ui" font-size="20" font-weight="800" fill="#fff">z</text>'
       : '';
     const funken = lacht && stage >= 2
-      ? '<path class="funk" d="M24 60 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z" fill="#ffc857"/><circle class="funk" cx="176" cy="140" r="4" fill="#5ef2c2"/>'
+      ? '<path class="funk" d="M24 60 l4 -10 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4z" fill="#a9bcff"/><circle class="funk" cx="176" cy="140" r="4" fill="#5ef2c2"/>'
       : '';
 
     return `<svg viewBox="0 0 200 210" role="img" aria-label="Dein Capybara, Stufe ${stage + 1}">
@@ -306,7 +308,7 @@
     const T = tag();
     const datum = keyZuDatum(T);
     $('datum').textContent = datum.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('tag-titel').textContent = istHeute ? 'Heute' : datum.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
+    $('tag-titel').textContent = istHeute ? 'Letzte 7 Tage' : datum.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
     $('tag-hinweis').textContent = istHeute ? 'Tippen für einen anderen Tag' : 'Nachtrag für diesen Tag';
     $('tag-datum').max = heuteKey();
     $('tag-datum').value = T;
@@ -360,10 +362,12 @@
     const s = serie();
     const serieEl = $('serie');
     serieEl.hidden = s === 0;
-    serieEl.textContent = `🔥 ${s} ${s === 1 ? 'Tag' : 'Tage'}`;
+    serieEl.innerHTML = `${FLAMME}<span>${s} ${s === 1 ? 'Tag' : 'Tage'}</span>`;
+    serieEl.setAttribute('aria-label', `Serie: ${s} ${s === 1 ? 'Tag' : 'Tage'}`);
 
     // Liste
     $('leer').hidden = db.routines.length > 0;
+    rc.hidden = $('tagesnotiz').hidden = !db.routines.length;
     $('liste').innerHTML = KATS.map(([kat, titel]) => {
       const rs = heuteDran.filter((r) => (r.kat || 'routine') === kat);
       return rs.length ? `<h3 class="gruppe">${titel}</h3>` + rs.map((r) => {
@@ -395,16 +399,18 @@
             <div class="emo">${esc(r.emoji)}</div>
             <div class="info">
               <h3>${esc(r.name)}</h3>
-              <p><b>${fmt(c)}</b> / ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}${r.ziel > 1 ? ` · Schritt ${fmt(r.schritt)}` : ''}</p>
+              <p>${r.ziel > 1 ? `<b>${fmt(c)}</b> / ${fmt(r.ziel)}${r.einheit ? ' ' + esc(r.einheit) : ''}` : done ? 'Erledigt' : 'Noch offen'}</p>
             </div>
-            ${r.ziel > 1 ? `<button class="fertig-btn" data-act="voll" aria-label="Direkt auf Ziel setzen">✓</button>` : ''}
+            ${r.ziel > 1
+              ? `<button class="fertig-btn" data-act="voll" aria-label="${esc(r.name)} direkt auf Ziel setzen">✓</button>`
+              : `<button class="fertig-btn" data-act="toggle" aria-pressed="${done}" aria-label="${esc(r.name)} abhaken">✓</button>`}
           </div>`;
         const aktion = r.ziel === 1
-          ? `<button class="abhaken ${done ? 'an' : ''}" data-act="toggle">${done ? 'Erledigt ✓' : 'Abhaken'}</button>`
+          ? ''
           : `<div class="bar"><i style="width:${p}%"></i></div>
              <div class="schritte">
-               <button data-act="minus" ${c <= 0 ? 'disabled' : ''}>−${r.schritt}</button>
-               <button class="plus" data-act="plus" ${done ? 'disabled' : ''}>+${r.schritt}</button>
+               <button data-act="minus" ${c <= 0 ? 'disabled' : ''}>−${fmt(r.schritt)}</button>
+               <button class="plus" data-act="plus" ${done ? 'disabled' : ''}>+${fmt(r.schritt)}</button>
              </div>`;
         return `<article class="karte ${done ? 'fertig' : ''}" style="--c:${esc(r.farbe)}" data-id="${r.id}">${kopf}${aktion}</article>`;
       }).join('') : '';
@@ -516,7 +522,7 @@
     const hinweis = !db.routines.length
       ? 'Leg eine Routine an, dann kann ich wachsen.'
       : offen.length
-        ? `Heute noch offen: ${offen.map((x) => `${x.r.name}${x.r.ziel > 1 ? ` (${x.rest} übrig)` : ''}`).join(', ')}.`
+        ? `Heute noch offen: ${offen.map((x) => `${x.r.name}${x.r.ziel > 1 ? ` (${fmt(x.rest)} übrig)` : ''}`).join(', ')}.`
         : frei(heuteKey()) ? 'Heute ist Ruhetag. Ich mach ein Nickerchen im Wasser.' : 'Alles erledigt. Ich glühe!';
     $('sprech').textContent = `${STIMMUNG_TEXT[m]} ${hinweis}`;
 
@@ -527,8 +533,8 @@
     const bisNext = st.next ? st.next.min : st.punkte;
     const span = st.next ? st.next.min - vonStufe : 1;
     const prozent = st.next ? Math.min(100, ((st.punkte - vonStufe) / span) * 100) : 100;
-    $('naechste').textContent = st.next ? st.next.name : 'Maximum erreicht';
-    $('wachstum-wert').textContent = st.next ? `${st.punkte} / ${bisNext}` : `${st.punkte} Punkte`;
+    $('naechste').textContent = st.next ? `bis ${st.next.name}` : 'abgeschlossen';
+    $('wachstum-wert').textContent = st.next ? `${fmt(st.punkte)} / ${fmt(bisNext)}` : `${fmt(st.punkte)} Punkte`;
     $('wachstum-bar').style.width = prozent + '%';
   }
 
@@ -617,8 +623,8 @@
     const kenn = [
       ['Ø Erfüllung', `${Math.round(schnitt * 100)} %`, `über ${tage.length} ${tage.length === 1 ? 'Tag' : 'Tage'}`],
       ['Volle Tage', `${volle}`, `von ${tage.length}`],
-      ['Aktuelle Serie', `🔥 ${serie()}`, 'Tage am Stück'],
-      ['Längste Serie', `${laengste}`, 'Tage am Stück, insgesamt'],
+      ['Aktuelle Serie', `${serie()}`, 'Tage am Stück'],
+      ['Längste Serie', `${laengste}`, 'Tage, insgesamt'],
       ['Abgeschlossen', `${fmt(abgeschlossen)}`, 'Routinen-Tage'],
       ['Punkte', `${fmt(st.punkte)}`, STUFEN[st.index].name],
     ];
