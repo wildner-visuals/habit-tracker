@@ -21,3 +21,6 @@ Version habit-v16, live: https://wildner-visuals.github.io/habit-tracker/
 
 ## Offen
 - Nicht auf dem echten iPhone getestet. Ein schon installiertes Symbol aktualisiert iOS erst nach erneutem Hinzufügen zum Home-Bildschirm.
+
+## 21.12.2026 Feinschliff-Durchgang
+- Knöpfe reagieren beim Antippen, sauberere Überschriften, sichtbarer Tastaturfokus; wo vorhanden: Support/Account scrollen mit statt zu verdecken, Anmelde-Tor in App-Farbe mit Symbol. Warum: Julius wollte alle Apps schöner und feiner. Geprüft: Mac (headless, erfundene Daten), nicht am iPhone.
