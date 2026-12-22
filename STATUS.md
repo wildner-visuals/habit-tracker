@@ -1,5 +1,10 @@
 # Habit-Tracker, Stand 17. Dezember 2026
 
+## 22. Dezember 2026, tiefe Prüfung (habit-v27)
+- Behoben: kaputte Einträge (Speicher oder Sicherungsdatei) legten die App lahm; Notiz ging verloren, wenn die App beim Tippen zuging; doppeltes Speichern legte Routinen doppelt an; Abend-Hinweis erschien erst nach Antippen.
+- Ergänzt: Tage in Folge je Routine auf der Karte, stärkster Wochentag in der Statistik. Warum: sichtbarer Fortschritt ohne neue Eingaben.
+- Offen: nicht am iPhone getestet.
+
 ## 18. Dezember 2026 (habit-v17)
 - Wochenrückblick als Bild teilen. Warum: Fortschritt sichtbar machen.
 - Offen: nicht auf dem echten iPhone getestet.
