@@ -1,3 +1,10 @@
+## 29.12.2026: Design-Runde (habit-v35)
+- Nur noch Mint als Leuchtfarbe, Schritt-Knöpfe gedämpft in der Routinenfarbe, Navigation ruhig. Warum: mehrere kräftige Farben stritten um Aufmerksamkeit.
+- Tagesstand größer; ist alles erledigt, zeichnet sich ein Haken in den Ring und die Serie steht dabei. Punkt fliegt beim Erledigen zum Tagesstand. Warum: schöner Abschluss.
+- Wochenringe sind durchsichtig statt mit dunklem Loch. Warum: der Hintergrund ist dort ein Verlauf.
+- Speichern zeigt Ring und Haken. `feinschliff.js` und Link-Vorschau eingebaut.
+- Geprüft am Mac (390 px, erfundene Daten, ohne Netz). Nicht geprüft: iPhone.
+
 ## 25.12.2026: Optik-Prüfrunde (habit-v33)
 - Hinter der Uhr liegt beim Scrollen ein ruhiger Verlauf in Hintergrundfarbe (nur als Home-Bildschirm-App sichtbar). Warum: Inhalt lief unter die Uhrzeit und war dort schwer lesbar.
 - Geprüft am Mac in Handybreite mit nachgebauter Statusleiste, ohne Netz. Nicht geprüft: iPhone, angemeldet mit echten Daten.
