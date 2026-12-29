@@ -1,3 +1,8 @@
+## 29.12.2026: Anmelden und Netzausfall ohne Datenverlust
+- Erstes Anmelden mit Code fragt nach, wenn auf dem Gerät schon eigene Daten liegen; dann wird zusammengeführt. Warum: sie wurden still ersetzt.
+- Bricht beim ersten Erstellen das Netz weg, bleiben die Daten als ungesendet gemerkt. Warum: Abmelden konnte sie löschen.
+- Geprüft in headless Chrome mit nachgebauter Datenbank und erfundenen Daten. Nicht geprüft: iPhone.
+
 ## 29.12.2026: Design-Runde (habit-v35)
 - Nur noch Mint als Leuchtfarbe, Schritt-Knöpfe gedämpft in der Routinenfarbe, Navigation ruhig. Warum: mehrere kräftige Farben stritten um Aufmerksamkeit.
 - Tagesstand größer; ist alles erledigt, zeichnet sich ein Haken in den Ring und die Serie steht dabei. Punkt fliegt beim Erledigen zum Tagesstand. Warum: schöner Abschluss.
