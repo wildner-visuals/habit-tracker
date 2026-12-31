@@ -1,3 +1,5 @@
+## 31.12.2026: Kommas im „Neu“-Fenster behoben (habit-v40)
+
 ## 31.12.2026: Neue Heute-Seite als eigener Baustein (held.js + held.css)
 - Aussehen, Aufteilung, Animationen und Funktionen der Ansicht „2027“: Glaskugel mit Stadt (28 Tage), Wasserglas mit Plus/Minus und änderbarem Ziel, Satzeingabe, Serien, Rückblick, Münzen, Jahresweg, Gewohnheiten direkt verwalten. Warum: Die App soll allein an andere weitergegeben werden und zugleich die Grundlage für die anderen Einbauten sein.
 - Eigener Baustein mit kleiner Schnittstelle (siehe Kopf von held.js), alle Regeln unter `.held`. Warum: unverändert anderswo einbaubar.

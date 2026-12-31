@@ -805,7 +805,7 @@
   /* ---------- Neuigkeiten ---------- */
   function zeigeNeuigkeiten() {
     if (localStorage.getItem(NEWS_KEY) === NEWS_ID) return;
-    $('news-liste').innerHTML = NEWS.map((t) => `<li>${esc(t)}</li>`).join('');
+    $('news-liste').innerHTML = NEWS.map(([kopf, text]) => `<li><b>${esc(kopf)}</b> ${esc(text)}</li>`).join('');
     $('news').hidden = false;
   }
   $('btn-news').addEventListener('click', () => {
