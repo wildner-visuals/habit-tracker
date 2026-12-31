@@ -1,3 +1,12 @@
+## 31.12.2026: Neue Heute-Seite als eigener Baustein (held.js + held.css)
+- Aussehen, Aufteilung, Animationen und Funktionen der Ansicht „2027“: Glaskugel mit Stadt (28 Tage), Wasserglas mit Plus/Minus und änderbarem Ziel, Satzeingabe, Serien, Rückblick, Münzen, Jahresweg, Gewohnheiten direkt verwalten. Warum: Die App soll allein an andere weitergegeben werden und zugleich die Grundlage für die anderen Einbauten sein.
+- Eigener Baustein mit kleiner Schnittstelle (siehe Kopf von held.js), alle Regeln unter `.held`. Warum: unverändert anderswo einbaubar.
+- Daten `habit.v1` unverändert. Capybara, Statistik, Routinen, Sicherung, Konto und Erinnerungen wie bisher.
+- Unterschrift im Erinnerungs-Hinweis und Name im Support-Fenster entfernt (nur in dieser App; die Kopien in anderen Apps sind unverändert). Warum: Fremde sollen keinen persönlichen Bezug sehen.
+- szene.js zeichnet auf der Heute-Seite nicht (verdeckt, Akku). Cache habit-v39.
+- Geprüft mit Chrome ohne Fenster, erfundenen Daten, Netz gesperrt (390/800/1440/320 px). Nicht geprüft: iPhone, Anmelden/Abgleich/Push live.
+- Bekannt: Ein geändertes Tagesziel bewertet auch vergangene Tage neu (war schon so, ist jetzt leichter erreichbar).
+
 ## 29.12.2026: Anmelden und Netzausfall ohne Datenverlust
 - Erstes Anmelden mit Code fragt nach, wenn auf dem Gerät schon eigene Daten liegen; dann wird zusammengeführt. Warum: sie wurden still ersetzt.
 - Bricht beim ersten Erstellen das Netz weg, bleiben die Daten als ungesendet gemerkt. Warum: Abmelden konnte sie löschen.
